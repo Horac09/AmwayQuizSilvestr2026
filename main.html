@@ -919,6 +919,22 @@
     font-size: clamp(1.1rem, 1.8vw, 1.5rem);
     font-weight: 800;
   }
+  .tie-timeup-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1.5px solid #FCA5A5;
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin-top: 12px;
+  }
+  .tie-timeup-badge.show {
+    display: inline-flex;
+  }
   .tie-banner {
     border-radius: 12px;
     padding: 14px 18px;
@@ -1382,6 +1398,20 @@
           </select>
         </div>
         <div class="set-row">
+          <label for="opt-tiesec">Čas na rozstřel</label>
+          <select id="opt-tiesec">
+            <option value="same">Stejný jako u otázek (výchozí)</option>
+            <option value="0">Vypnuto</option>
+            <option value="15">15 s</option>
+            <option value="20">20 s</option>
+            <option value="25">25 s</option>
+            <option value="30">30 s</option>
+            <option value="40">40 s</option>
+            <option value="45">45 s</option>
+            <option value="60">60 s</option>
+          </select>
+        </div>
+        <div class="set-row">
           <label for="opt-runsec">Výchozí čas běhací hry</label>
           <select id="opt-runsec">
             <option value="60">1:00 (60 s)</option>
@@ -1392,7 +1422,7 @@
           </select>
         </div>
         <div class="set-row">
-          <label for="opt-auto-start">Spustit odpočet automaticky při ukázání otázky</label>
+          <label for="opt-auto-start">Spustit odpočet automaticky při ukázání otázky (i u rozstřelu)</label>
           <input type="checkbox" id="opt-auto-start">
         </div>
         <div class="set-row">
@@ -1758,6 +1788,7 @@ function defaultState() {
       fontScale: 100,
       showCodes: true,
       qSeconds: 30,
+      tieSeconds: "same",
       runSeconds: 120,
       autoStart: false,
       soundEnabled: true,
@@ -2134,13 +2165,26 @@ function getTimerColor(ratio, sec) {
   return "#16A34A";
 }
 
+function getSlideTimerSeconds(s) {
+  if (!s) return 0;
+  if (s.type === "question") return Number(state.settings.qSeconds || 0);
+  if (s.type === "tie-q") {
+    return state.settings.tieSeconds === "same"
+      ? Number(state.settings.qSeconds || 0)
+      : Number(state.settings.tieSeconds || 0);
+  }
+  if (s.type === "run-game") return Number(state.settings.runSeconds || 0);
+  return 0;
+}
+
 function updateTimerUI() {
   const cur = SLIDES[state.slideIndex];
   const barWrap = document.getElementById("timer-bar-wrap");
   const bar = document.getElementById("timer-bar");
   const pill = document.getElementById("timer-pill");
 
-  const showQTimer = cur && cur.type === "question" && state.settings.qSeconds > 0;
+  const slideSec = getSlideTimerSeconds(cur);
+  const showQTimer = cur && (cur.type === "question" || cur.type === "tie-q") && slideSec > 0;
   barWrap.classList.toggle("visible", showQTimer);
   pill.classList.toggle("hidden", !showQTimer);
 
@@ -2156,6 +2200,15 @@ function updateTimerUI() {
     barWrap.classList.toggle("urgent", urgent);
   } else {
     barWrap.classList.remove("urgent");
+  }
+
+  const tieTimeup = document.getElementById("tie-timeup-badge");
+  if (tieTimeup) {
+    tieTimeup.classList.toggle("show", showQTimer && tGongFired && Math.ceil(tVal) === 0);
+  }
+  const tieToggle = document.getElementById("btn-tie-timer-toggle");
+  if (tieToggle) {
+    tieToggle.textContent = tRunning ? "Pauza [T]" : "Spustit [T]";
   }
 
   const bigRun = document.getElementById("run-timer-big");
@@ -2220,8 +2273,9 @@ function tickTimer(ts) {
 function toggleTimer() {
   const cur = SLIDES[state.slideIndex];
   if (!cur) return;
-  if (cur.type === "question" && state.settings.qSeconds <= 0) return;
-  if (cur.type !== "question" && cur.type !== "run-game") return;
+  const slideSec = getSlideTimerSeconds(cur);
+  if ((cur.type === "question" || cur.type === "tie-q") && slideSec <= 0) return;
+  if (cur.type !== "question" && cur.type !== "tie-q" && cur.type !== "run-game") return;
 
   if (tRunning) {
     stopTimer();
@@ -2416,7 +2470,7 @@ function renderSlide() {
   document.getElementById("bar-pos").textContent = `${state.slideIndex + 1} / ${SLIDES.length}`;
   document.getElementById("slide-progress-fill").style.width = `${((state.slideIndex + 1) / SLIDES.length) * 100}%`;
 
-  if (s.type !== "question" && s.type !== "run-game") {
+  if (s.type !== "question" && s.type !== "tie-q" && s.type !== "run-game") {
     stopTimer();
   }
 
@@ -2798,6 +2852,7 @@ function renderSlide() {
     const tiedGroups = hierarchy.roundSnapshots[r] || [];
 
     if (tiedGroups.length === 0) {
+      stopTimer();
       const msg = r === 0
         ? "Žádná shoda bodů — rozstřel není potřeba!"
         : "Žádná shoda bodů — všechny shody jsou vyřešeny!";
@@ -2821,23 +2876,11 @@ function renderSlide() {
       const chips = g.members.map(ti => `<span class="tie-chip">${escapeHtml(state.teams[ti].name)}</span>`).join("");
       return `<div class="tie-group-card">
         <div class="tie-group-title">O ${rTxt} místo (${g.score} b.)</div>
-        <div class="tie-group-reason">${escapeHtml(g.reason)}</div>
-        <div class="tie-chips">${chips}</div>
-      </div>`;
-    }).join("");
-
-    const presetBtns = ["R1", "R2", "R3", "custom"].map(pid => {
-      const lbl = pid === "custom" ? "Vlastní" : pid;
-      return `<button class="btn sm ${round.presetId === pid ? "accent" : "ghost"}" data-tpreset="${pid}">${lbl}</button>`;
-    }).join("");
-
-    const customEditor = round.presetId === "custom"
-      ? `<div class="tie-custom-grid">
-          <input type="text" id="tie-c-q" value="${escapeHtml(round.q)}" placeholder="Text vlastní tipovací otázky">
-          <input type="text" id="tie-c-target" value="${escapeHtml(round.target)}" placeholder="Cílové číslo (skryto)" inputmode="decimal">
-          <input type="text" id="tie-c-unit" value="${escapeHtml(round.unit)}" placeholder="Jednotka">
-        </div>`
-      : `<div class="tie-q-display" id="tie-q-display">${escapeHtml(round.q)}</div>`;
+    const tieSec = getSlideTimerSeconds(s);
+    const tieTimerBtns = tieSec > 0
+      ? `<button class="btn ghost sm" id="btn-tie-timer-toggle">Spustit [T]</button>
+         <button class="btn ghost sm" id="btn-tie-timer-reset">Reset [R]</button>`
+      : "";
 
     bodyEl.innerHTML = `
       <div class="tie-scroll">
@@ -2852,15 +2895,27 @@ function renderSlide() {
             ${presetBtns}
           </div>
           ${customEditor}
+          <div><span class="tie-timeup-badge" id="tie-timeup-badge">Čas vypršel! Zvedněte papíry s tipy.</span></div>
           <p style="margin-top:12px;color:var(--muted);font-size:0.95rem;font-style:italic;">
             Týmy výše napíší svůj číselný tip na papír a ukážou ho. (Správné číslo je na tomto slidu skryto.)
           </p>
         </div>
         <div class="btn-row">
           <button class="btn warn" id="btn-tie-to-entry">Zapsat tipy na dalším slidu →</button>
+          ${tieTimerBtns}
         </div>
       </div>
     `;
+
+    resetTimer(tieSec, "countdown");
+    if (state.settings.autoStart && tieSec > 0) {
+      toggleTimer();
+    }
+
+    const tieToggleBtn = document.getElementById("btn-tie-timer-toggle");
+    if (tieToggleBtn) tieToggleBtn.onclick = toggleTimer;
+    const tieResetBtn = document.getElementById("btn-tie-timer-reset");
+    if (tieResetBtn) tieResetBtn.onclick = () => resetTimer(tieSec, "countdown");
 
     bodyEl.querySelectorAll("[data-tpreset]").forEach(btn => {
       btn.onclick = () => {
@@ -3240,6 +3295,7 @@ function syncSettingsForm() {
   document.getElementById("lbl-font-scale").textContent = `${st.fontScale} %`;
   document.getElementById("opt-show-codes").checked = st.showCodes;
   document.getElementById("opt-qsec").value = String(st.qSeconds);
+  document.getElementById("opt-tiesec").value = String(st.tieSeconds ?? "same");
   document.getElementById("opt-runsec").value = String(st.runSeconds);
   document.getElementById("opt-auto-start").checked = st.autoStart;
   document.getElementById("opt-sound-enabled").checked = st.soundEnabled;
@@ -3472,6 +3528,7 @@ document.getElementById("opt-font-scale").oninput = e => {
 };
 document.getElementById("opt-show-codes").onchange = e => { state.settings.showCodes = e.target.checked; settingsDirty = true; saveState(); };
 document.getElementById("opt-qsec").onchange = e => { state.settings.qSeconds = Number(e.target.value); settingsDirty = true; saveState(); };
+document.getElementById("opt-tiesec").onchange = e => { state.settings.tieSeconds = e.target.value === "same" ? "same" : Number(e.target.value); settingsDirty = true; saveState(); };
 document.getElementById("opt-runsec").onchange = e => { state.settings.runSeconds = Number(e.target.value); settingsDirty = true; saveState(); };
 document.getElementById("opt-auto-start").onchange = e => { state.settings.autoStart = e.target.checked; saveState(); };
 document.getElementById("opt-sound-enabled").onchange = e => { state.settings.soundEnabled = e.target.checked; saveState(); applyAppearance(SLIDES[state.slideIndex]?.theme || "b1", SLIDES[state.slideIndex]?.bgKey || "intro"); };
@@ -3590,8 +3647,9 @@ document.addEventListener("keydown", e => {
     case "R": {
       if (!anyModal) {
         const sl = SLIDES[state.slideIndex];
-        if (sl && sl.type === "run-game") resetTimer(state.settings.runSeconds, "countdown");
-        else if (sl && sl.type === "question") resetTimer(state.settings.qSeconds, "countdown");
+        if (sl && (sl.type === "run-game" || sl.type === "question" || sl.type === "tie-q")) {
+          resetTimer(getSlideTimerSeconds(sl), "countdown");
+        }
       }
       break;
     }
