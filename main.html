@@ -1,0 +1,3627 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silvestrovský kvíz: Amway 2026</title>
+<style>
+  :root {
+    --bg: #FAFBFC;
+    --surface: #FFFFFF;
+    --fg: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+
+    /* Barevné akcenty bloků */
+    --b1-primary: #1E3A5F;
+    --b1-accent: #C89B3C;
+    --b2-primary: #0F766E;
+    --b2-accent: #0284C7;
+    --b3-primary: #B45309;
+    --b3-dark: #1E293B;
+    --run-color: #2563EB;
+    --vid-color: #7C3AED;
+
+    /* Aktivní akcent (dynamicky přes JS) */
+    --accent: #1E3A5F;
+    --accent-soft: #C89B3C;
+
+    /* Časomíra */
+    --timer-color: #16A34A;
+
+    /* Měřítko písma a krytí vlastního pozadí */
+    --font-scale: 1;
+    --bg-overlay: 0.86;
+
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Volitelné pozadí (white / thematic SVG / custom obrázek) */
+  #theme-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: opacity 0.35s ease;
+  }
+  #theme-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--bg);
+    opacity: 1;
+    transition: opacity 0.35s ease;
+  }
+  body[data-bg-mode="white"] #theme-layer { opacity: 0; }
+  body[data-bg-mode="white"] #theme-overlay { opacity: 1; }
+  body[data-bg-mode="thematic"] #theme-layer { opacity: 0.6; }
+  body[data-bg-mode="thematic"] #theme-overlay { opacity: 0; }
+  body[data-bg-mode="custom"] #theme-layer { opacity: 1; }
+  body[data-bg-mode="custom"] #theme-overlay { opacity: var(--bg-overlay); }
+
+  /* Horní lišta odpočtu */
+  #timer-bar-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: #E2E8F0;
+    z-index: 40;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  #timer-bar-wrap.visible { opacity: 1; }
+  #timer-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--timer-color);
+    transform-origin: left center;
+    transition: background-color 0.3s ease;
+  }
+  #timer-bar-wrap.urgent #timer-bar {
+    animation: pulseBar 0.55s ease-in-out infinite alternate;
+  }
+  @keyframes pulseBar {
+    from { opacity: 1; }
+    to { opacity: 0.55; }
+  }
+
+  /* Zamrazovací / blackout překryv (B) */
+  #blackout {
+    position: fixed;
+    inset: 0;
+    background: #0F172A;
+    color: #94A3B8;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+  }
+  #blackout.open { display: flex; }
+  #blackout span {
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+
+  /* Konfety pro finále */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 90;
+  }
+
+  /* Hlavní stage */
+  #stage {
+    position: relative;
+    z-index: 10;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 3.2vh, 38px) clamp(22px, 4.4vw, 72px) clamp(54px, 6.8vh, 68px);
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 44px;
+    margin-bottom: clamp(8px, 1.6vh, 18px);
+  }
+  .meta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(0.8rem, 1.02vw, 1rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .meta-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: inline-block;
+  }
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.35rem, 2.25vw, 2.35rem);
+    font-weight: 800;
+    color: var(--timer-color);
+    background: var(--surface);
+    border: 2px solid var(--border);
+    padding: 4px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.3s ease, border-color 0.3s ease;
+  }
+  .timer-pill.hidden { display: none; }
+  .timer-pill.urgent {
+    border-color: #DC2626;
+    animation: pulseNum 0.55s ease-in-out infinite alternate;
+  }
+  @keyframes pulseNum {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    min-height: 0;
+  }
+
+  /* Tlačítka */
+  .btn {
+    appearance: none;
+    background: var(--fg);
+    color: #FFFFFF;
+    border: 1.5px solid var(--fg);
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-family: inherit;
+    font-size: clamp(0.92rem, 1.08vw, 1.04rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.88; }
+  .btn:active { transform: translateY(1px); }
+  .btn.accent {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn.warn {
+    background: #B45309;
+    border-color: #B45309;
+    color: #FFFFFF;
+  }
+  .btn.success {
+    background: #0F766E;
+    border-color: #0F766E;
+    color: #FFFFFF;
+  }
+  .btn.ghost {
+    background: var(--surface);
+    color: var(--fg);
+    border: 1.5px solid var(--border-strong);
+  }
+  .btn.ghost:hover {
+    background: #F1F5F9;
+    opacity: 1;
+  }
+  .btn.sm {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* --- INTRO --- */
+  .hero-kicker {
+    font-size: clamp(0.9rem, 1.2vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--b1-accent);
+    margin-bottom: 14px;
+  }
+  .hero-title {
+    font-size: clamp(3rem, 7.6vw, 7.2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    color: var(--fg);
+    margin-bottom: 22px;
+  }
+  .hero-sub {
+    font-size: clamp(1.15rem, 1.85vw, 1.65rem);
+    color: var(--muted);
+    padding-top: 20px;
+    border-top: 2px solid var(--b1-primary);
+    max-width: 60ch;
+    margin-bottom: 34px;
+  }
+
+  /* --- BLOCK INTRO --- */
+  .block-kicker {
+    font-family: var(--mono);
+    font-size: clamp(1rem, 1.35vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--accent-soft);
+    margin-bottom: 12px;
+  }
+  .block-title {
+    font-size: clamp(2.3rem, 5.4vw, 5.2rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--fg);
+    max-width: 19ch;
+    margin-bottom: 22px;
+  }
+  .block-sub {
+    font-size: clamp(1.15rem, 1.85vw, 1.7rem);
+    font-weight: 600;
+    color: var(--accent);
+    padding-top: 18px;
+    border-top: 2px solid var(--accent);
+    max-width: 52ch;
+  }
+
+  /* --- RULES & SCHEDULE --- */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  @media (max-width: 900px) {
+    .schedule-grid { grid-template-columns: 1fr; overflow-y: auto; max-height: 62vh; }
+  }
+  .sched-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: clamp(15px, 2.2vh, 24px);
+  }
+  .sched-card .sc-tag {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .sched-card h3 {
+    font-size: clamp(1.15rem, 1.55vw, 1.5rem);
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .sched-card p {
+    font-size: clamp(0.92rem, 1.12vw, 1.08rem);
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* --- TEAM SETUP --- */
+  .team-count-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .count-chip {
+    min-width: 48px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .count-chip.active {
+    background: var(--b1-primary);
+    border-color: var(--b1-primary);
+    color: #FFFFFF;
+  }
+  .teams-setup-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  @media (max-width: 780px) {
+    .teams-setup-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .team-input-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .team-input-card span {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 1.8em;
+  }
+  .team-input-card input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: clamp(1rem, 1.25vw, 1.18rem);
+    font-weight: 600;
+    color: var(--fg);
+    outline: none;
+  }
+
+  /* --- QUESTION SLIDE (100% STATIC, NO CLICK/HOVER) --- */
+  .q-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(20px, 4vh, 44px);
+    height: 100%;
+  }
+  .q-text {
+    font-size: calc(clamp(2rem, 3.8vw, 4.1rem) * var(--font-scale));
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--fg);
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+  .q-text.len-med {
+    font-size: calc(clamp(1.75rem, 3.15vw, 3.45rem) * var(--font-scale));
+    max-width: 30ch;
+  }
+  .q-text.len-long {
+    font-size: calc(clamp(1.48rem, 2.55vw, 2.8rem) * var(--font-scale));
+    line-height: 1.2;
+    max-width: 36ch;
+  }
+  .q-code-tag {
+    font-family: var(--mono);
+    font-size: 0.72em;
+    font-weight: 600;
+    color: var(--muted);
+    opacity: 0.72;
+    vertical-align: middle;
+  }
+  .opts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 2.2vh, 22px) clamp(16px, 2.6vw, 32px);
+  }
+  @media (max-width: 760px) {
+    .opts-grid { grid-template-columns: 1fr; }
+  }
+  .opt-card {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.5vw, 22px);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(14px, 2.3vh, 26px) clamp(16px, 1.9vw, 26px);
+    user-select: text;
+    /* Záměrně bez cursor:pointer a bez hover efektů */
+  }
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8em;
+    height: 1.8em;
+    border-radius: 10px;
+    background: #F1F5F9;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: calc(clamp(1.15rem, 1.75vw, 1.85rem) * var(--font-scale));
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .opt-text {
+    font-size: calc(clamp(1.2rem, 2vw, 2.15rem) * var(--font-scale));
+    font-weight: 600;
+    line-height: 1.24;
+    color: var(--fg);
+  }
+  .opt-text.opt-long {
+    font-size: calc(clamp(1.02rem, 1.52vw, 1.6rem) * var(--font-scale));
+  }
+
+  /* --- ANSWER KEY --- */
+  .slide-title {
+    font-size: clamp(1.6rem, 2.7vw, 2.55rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 14px;
+  }
+  .answers-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+    border-top: 2px solid var(--accent);
+    padding-top: 12px;
+    max-height: 68vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  @media (max-width: 860px) {
+    .answers-grid { grid-template-columns: 1fr; }
+  }
+  .ans-row {
+    display: grid;
+    grid-template-columns: 2.3em 1fr;
+    gap: 8px;
+    padding: clamp(7px, 1.1vh, 12px) 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    align-items: start;
+  }
+  .ans-num {
+    font-family: var(--mono);
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .ans-q {
+    font-size: clamp(0.82rem, 0.98vw, 0.94rem);
+    color: var(--muted);
+    line-height: 1.28;
+    margin-bottom: 3px;
+  }
+  .ans-val {
+    font-size: clamp(0.96rem, 1.2vw, 1.15rem);
+    font-weight: 800;
+    color: var(--fg);
+  }
+
+  /* --- THEMATIC FREEZE / PAUSE SLIDE --- */
+  .pause-frame {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pause-frame.dragover {
+    border: 2.5px dashed var(--accent);
+    background: #F8FAFC;
+  }
+  .pause-frame img,
+  .pause-frame svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .pause-caption {
+    position: absolute;
+    left: 24px;
+    bottom: 20px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: clamp(0.88rem, 1.12vw, 1.05rem);
+    font-weight: 700;
+    color: var(--fg);
+    letter-spacing: 0.04em;
+  }
+  .pause-upload-tools {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    gap: 8px;
+    opacity: 0.16;
+    transition: opacity 0.2s ease;
+  }
+  .pause-frame:hover .pause-upload-tools,
+  .pause-upload-tools:focus-within {
+    opacity: 1;
+  }
+  .pause-tool-btn {
+    background: rgba(15, 23, 42, 0.88);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pause-tool-btn.light {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--fg);
+    border: 1px solid var(--border-strong);
+  }
+
+  /* --- SCORE ENTRY TABLE --- */
+  .score-table-wrap {
+    width: 100%;
+    max-height: 62vh;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius);
+    overflow: auto;
+  }
+  table.score-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  table.score-tbl th,
+  table.score-tbl td {
+    padding: clamp(8px, 1.15vh, 13px) 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  table.score-tbl th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+  table.score-tbl th.num,
+  table.score-tbl td.num { text-align: center; }
+  table.score-tbl td.team-name {
+    font-size: clamp(0.98rem, 1.2vw, 1.15rem);
+    font-weight: 700;
+    color: var(--fg);
+  }
+  table.score-tbl td.total-cell {
+    font-family: var(--mono);
+    font-size: clamp(1.08rem, 1.4vw, 1.35rem);
+    font-weight: 800;
+    color: var(--accent);
+    text-align: right;
+  }
+  table.score-tbl input[type="number"],
+  table.score-tbl input[type="text"] {
+    width: 88px;
+    padding: 6px 8px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 1.04rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  table.score-tbl input[type="text"].bonus-note {
+    width: 112px;
+    font-weight: 600;
+  }
+  table.score-tbl input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.14);
+  }
+  table.score-tbl tr:last-child td { border-bottom: none; }
+  .table-hint {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+
+  /* --- ANIMATED STACKED BAR CHART --- */
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .leg-swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .chart-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(7px, 1.25vh, 13px);
+    width: 100%;
+    max-height: 58vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .chart-row {
+    display: grid;
+    grid-template-columns: 3.4em minmax(140px, 240px) 1fr 4.8em;
+    gap: 12px;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .chart-row {
+      grid-template-columns: 2.6em 110px 1fr 3.6em;
+      gap: 8px;
+    }
+  }
+  .ch-rank {
+    font-family: var(--mono);
+    font-size: clamp(0.92rem, 1.28vw, 1.25rem);
+    font-weight: 800;
+    color: var(--muted);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .ch-rank.r1 { color: #B45309; }
+  .ch-rank.r2 { color: #475569; }
+  .ch-rank.r3 { color: #9A3412; }
+  .ch-name {
+    font-size: clamp(0.96rem, 1.25vw, 1.2rem);
+    font-weight: 700;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ch-name small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .ch-track {
+    width: 100%;
+    height: clamp(24px, 3.8vh, 38px);
+    background: #EEF2F6;
+    border-radius: 9px;
+    overflow: hidden;
+    display: flex;
+  }
+  .ch-seg {
+    height: 100%;
+    width: 0%;
+    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ch-seg + .ch-seg {
+    border-left: 1.5px solid rgba(255, 255, 255, 0.65);
+  }
+  .ch-total {
+    font-family: var(--mono);
+    font-size: clamp(1.08rem, 1.45vw, 1.4rem);
+    font-weight: 800;
+    color: var(--fg);
+    text-align: right;
+  }
+
+  /* --- PAUSE 1: RUNNING GAME --- */
+  .run-timer-big {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(4.2rem, 12.5vw, 11rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--run-color);
+    margin: 10px 0 20px;
+  }
+  .run-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    font-size: clamp(1rem, 1.3vw, 1.22rem);
+    font-weight: 500;
+    color: #334155;
+    border-top: 2px solid var(--border);
+    padding-top: 14px;
+    margin-bottom: 22px;
+    list-style: none;
+  }
+
+  /* --- PAUSE 2: VIDEO --- */
+  .video-box {
+    width: 100%;
+    max-width: 1060px;
+    aspect-ratio: 16 / 9;
+    max-height: 56vh;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    margin: 10px 0 16px;
+  }
+  .video-box video {
+    width: 100%;
+    height: 100%;
+    background: #000000;
+    object-fit: contain;
+  }
+
+  /* --- AUTOMATICKÝ VÍCEKOLOVÝ ROZSTŘEL --- */
+  .tie-scroll {
+    max-height: 68vh;
+    overflow-y: auto;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tie-groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .tie-group-card {
+    background: var(--surface);
+    border: 1.5px solid #F59E0B;
+    border-left: 5px solid #B45309;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .tie-group-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--fg);
+    margin-bottom: 4px;
+  }
+  .tie-group-reason {
+    font-size: 0.85rem;
+    color: #92400E;
+    margin-bottom: 10px;
+  }
+  .tie-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .tie-chip {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: #78350F;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border: 1px solid #FCD34D;
+  }
+  .tie-q-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-top: 4px solid var(--b3-primary);
+    border-radius: 14px;
+    padding: 18px 22px;
+  }
+  .tie-preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tie-q-display {
+    font-size: clamp(1.35rem, 2.35vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.24;
+    color: var(--fg);
+    max-width: 44ch;
+  }
+  .tie-target-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 10px;
+    background: #0F172A;
+    color: #FFFFFF;
+    font-family: var(--mono);
+    font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+    font-weight: 800;
+  }
+  .tie-banner {
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 0.98rem;
+    line-height: 1.45;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tie-banner.warn {
+    background: #FFFBEB;
+    border: 1.5px solid #F59E0B;
+    color: #78350F;
+  }
+  .tie-banner.ok {
+    background: #F0FDFA;
+    border: 1.5px solid #0F766E;
+    color: #134E4A;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .status-pill.win { background: #DCFCE7; color: #166534; }
+  .status-pill.tie { background: #FEE2E2; color: #991B1B; }
+  .status-pill.wait { background: #F1F5F9; color: #475569; }
+  .tie-custom-grid {
+    display: grid;
+    grid-template-columns: 1fr 160px 120px;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (max-width: 720px) {
+    .tie-custom-grid { grid-template-columns: 1fr; }
+  }
+  .tie-custom-grid input {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+
+  /* --- FINÁLE & PODIUM --- */
+  .podium-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: end;
+    margin-top: 12px;
+    margin-bottom: 14px;
+  }
+  .pod-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 14px;
+    text-align: center;
+    opacity: 0.14;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.5s ease;
+  }
+  .pod-card.shown { opacity: 1; transform: translateY(0); }
+  .pod-card.p1 { border-color: var(--b1-accent); padding: 24px 16px; order: 2; }
+  .pod-card.p2 { order: 1; border-color: #94A3B8; }
+  .pod-card.p3 { order: 3; border-color: #C2410C; }
+  .pod-place {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .pod-card.p1 .pod-place { color: #B45309; }
+  .pod-name {
+    font-size: clamp(1.2rem, 2vw, 1.85rem);
+    font-weight: 800;
+    color: var(--fg);
+    margin-bottom: 4px;
+  }
+  .pod-pts {
+    font-family: var(--mono);
+    font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .pod-tb {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #92400E;
+    margin-top: 4px;
+  }
+
+  /* --- SPODNÍ LIŠTA --- */
+  #bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px clamp(18px, 4.4vw, 72px);
+    background: rgba(255, 255, 255, 0.95);
+    border-top: 1px solid var(--border);
+    opacity: 0.48;
+    transition: opacity 0.2s ease;
+  }
+  #bottom-bar:hover, #bottom-bar:focus-within { opacity: 1; }
+  #slide-progress-track {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: transparent;
+    z-index: 55;
+    pointer-events: none;
+  }
+  #slide-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  .bar-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .bar-btn {
+    appearance: none;
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bar-btn:hover { background: #F1F5F9; border-color: var(--border); }
+  .bar-pos {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 0 5px;
+  }
+
+  /* --- MODALY (Přehled slidů S & Pokročilé nastavení N) --- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(250, 251, 252, 0.985);
+    display: none;
+    flex-direction: column;
+    padding: 24px clamp(18px, 4.5vw, 68px) 32px;
+    overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--fg);
+    margin-bottom: 18px;
+  }
+  .modal-head h2 {
+    font-size: 1.55rem;
+    font-weight: 800;
+  }
+  .tabs {
+    display: flex;
+    gap: 18px;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    padding: 10px 4px;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: -1.5px;
+  }
+  .tab-btn.active {
+    color: var(--fg);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 9px;
+  }
+  .jump-item {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.87rem;
+    color: var(--fg);
+  }
+  .jump-item:hover { border-color: var(--accent); background: #F8FAFC; }
+  .jump-item.current { border: 2px solid var(--accent); font-weight: 700; }
+  .jump-item small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px;
+  }
+  .set-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .set-card h3 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+  .set-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+  .set-row select, .set-col select {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.92rem;
+  }
+  .set-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Picker otázek */
+  .picker-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .picker-list {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .picker-row {
+    display: grid;
+    grid-template-columns: 28px 92px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  .picker-row:last-child { border-bottom: none; }
+  .picker-row:hover { background: #F8FAFC; }
+  .picker-badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+  .lvl-badge {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .lvl-badge.N { background: #DCFCE7; color: #166534; }
+  .lvl-badge.P { background: #DBEAFE; color: #1E40AF; }
+  .picker-ans {
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .picker-q-edit {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+  }
+  .fact-item {
+    border-top: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .fact-item:first-child { border-top: none; padding-top: 0; }
+  .fact-item h4 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+  .fact-item p { font-size: 0.93rem; color: #334155; line-height: 1.48; }
+</style>
+</head>
+<body data-bg-mode="white">
+
+<div id="theme-layer"></div>
+<div id="theme-overlay"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Horní lišta časomíry -->
+<div id="timer-bar-wrap"><div id="timer-bar"></div></div>
+
+<!-- Zamrazovací obrazovka (B) -->
+<div id="blackout" title="Kliknutím nebo klávesou B obnovíte obraz">
+  <span>Obraz zamrazen · stiskněte B pro návrat</span>
+</div>
+
+<!-- Hlavní stage prezentace -->
+<main id="stage">
+  <div class="top-row">
+    <div class="meta-badge"><span class="meta-dot"></span><span id="slide-meta"></span></div>
+    <div class="timer-pill hidden" id="timer-pill" title="T nebo Mezerník = spustit / pozastavit odpočet">30</div>
+  </div>
+  <section class="slide-body" id="slide-body"></section>
+</main>
+
+<!-- Diskrétní spodní lišta -->
+<footer id="bottom-bar">
+  <div class="bar-group">
+    <button class="bar-btn" id="btn-prev" title="Předchozí (←)">← Zpět</button>
+    <span class="bar-pos" id="bar-pos">1 / 55</span>
+    <button class="bar-btn" id="btn-next" title="Další (→)">Další →</button>
+  </div>
+  <div class="bar-group">
+    <button class="bar-btn" id="btn-jump" title="Přehled slidů (S)">Přehled [S]</button>
+    <button class="bar-btn" id="btn-blackout" title="Zamrazit / ztmavit obraz (B)">Zamrazit [B]</button>
+    <button class="bar-btn" id="btn-full" title="Celá obrazovka (F)">Fullscreen [F]</button>
+    <button class="bar-btn" id="btn-sound" title="Zvuk (M)">Zvuk [M]</button>
+    <button class="bar-btn" id="btn-settings" title="Nastavení (N)">⚙ Nastavení [N]</button>
+  </div>
+</footer>
+<div id="slide-progress-track"><div id="slide-progress-fill"></div></div>
+
+<!-- MODAL: PŘEHLED SLIDŮ (S) -->
+<div class="modal-backdrop" id="modal-jump">
+  <div class="modal-head">
+    <h2>Rychlý skok na slide</h2>
+    <button class="btn" data-close="modal-jump">Zavřít [Esc]</button>
+  </div>
+  <div class="jump-grid" id="jump-grid"></div>
+</div>
+
+<!-- MODAL: POKROČILÉ NASTAVENÍ (N) -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal-head">
+    <h2>Pokročilé nastavení a zásobník otázek</h2>
+    <button class="btn" data-close="modal-settings">Hotovo [Esc]</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-general">Vzhled a časomíra</button>
+    <button class="tab-btn" data-tab="tab-picker">Výběr otázek (<span id="picker-total-count">30 / 90</span>)</button>
+    <button class="tab-btn" data-tab="tab-extras">Rozstřel, zálohy &amp; tahák</button>
+  </div>
+
+  <!-- ZÁLOŽKA 1: VZHLED A ČASOMÍRA -->
+  <div class="tab-panel active" id="tab-general">
+    <div class="settings-grid">
+      <div class="set-card">
+        <h3>Vzhled a písmo</h3>
+        <div class="set-col">
+          <label for="opt-bg-mode">Režim pozadí</label>
+          <select id="opt-bg-mode">
+            <option value="white">Čistá bílá (výchozí)</option>
+            <option value="thematic">Jemné tematické SVG podle bloku</option>
+            <option value="custom">Vlastní obrázek z počítače</option>
+          </select>
+        </div>
+        <div class="set-col" id="custom-bg-wrap" style="display:none;">
+          <label for="opt-bg-file">Nahrát obrázek (PNG/JPG)</label>
+          <input type="file" id="opt-bg-file" accept="image/*">
+          <label for="opt-bg-overlay">Světlé krytí přes obrázek: <strong id="lbl-overlay">86 %</strong></label>
+          <input type="range" id="opt-bg-overlay" min="40" max="96" value="86">
+          <button class="btn ghost sm" id="btn-clear-custom-bg" style="align-self:flex-start;">Odebrat obrázek</button>
+        </div>
+        <div class="set-col">
+          <label for="opt-font-scale">Měřítko textu otázek: <strong id="lbl-font-scale">100 %</strong></label>
+          <input type="range" id="opt-font-scale" min="80" max="125" step="5" value="100">
+        </div>
+        <div class="set-row">
+          <label for="opt-show-codes">Zobrazovat kódy otázek (např. [N1])</label>
+          <input type="checkbox" id="opt-show-codes">
+        </div>
+      </div>
+
+      <div class="set-card">
+        <h3>Časomíra a zvuk</h3>
+        <div class="set-row">
+          <label for="opt-qsec">Čas na otázku</label>
+          <select id="opt-qsec">
+            <option value="0">Vypnuto</option>
+            <option value="15">15 s</option>
+            <option value="20">20 s</option>
+            <option value="25">25 s</option>
+            <option value="30">30 s (výchozí)</option>
+            <option value="40">40 s</option>
+            <option value="45">45 s</option>
+            <option value="60">60 s</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <label for="opt-runsec">Výchozí čas běhací hry</label>
+          <select id="opt-runsec">
+            <option value="60">1:00 (60 s)</option>
+            <option value="90">1:30 (90 s)</option>
+            <option value="120">2:00 (výchozí)</option>
+            <option value="150">2:30 (150 s)</option>
+            <option value="180">3:00 (180 s)</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <label for="opt-auto-start">Spustit odpočet automaticky při ukázání otázky</label>
+          <input type="checkbox" id="opt-auto-start">
+        </div>
+        <div class="set-row">
+          <label for="opt-sound-enabled">Zvukové signály (gong po vypršení času)</label>
+          <input type="checkbox" id="opt-sound-enabled">
+        </div>
+        <div class="set-row">
+          <label for="opt-sound-ticks">Tiché tikání v posledních 5 sekundách</label>
+          <input type="checkbox" id="opt-sound-ticks">
+        </div>
+        <p class="table-hint">Poznámka: Na slidu otázky zůstávají odpovědi záměrně statické (bez klikání). Přehled správných odpovědí následuje vždy na konci bloku.</p>
+      </div>
+
+      <div class="set-card">
+        <h3>Bodování a záloha dat</h3>
+        <div class="set-row">
+          <label for="opt-b3-double">Blok 3 počítat ×2 v tabulce automaticky (vložte počet správných)</label>
+          <input type="checkbox" id="opt-b3-double">
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn ghost sm" id="btn-export-csv">Export výsledků (CSV)</button>
+          <button class="btn ghost sm" id="btn-export-json">Export nastavení (JSON)</button>
+          <label class="btn ghost sm" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="inp-import-json" accept="application/json" style="display:none;">
+          </label>
+          <button class="btn ghost sm" id="btn-reset-scores" style="color:#B91C1C;border-color:#FCA5A5;">Resetovat skóre týmů</button>
+          <button class="btn ghost sm" id="btn-reset-all" style="color:#B91C1C;border-color:#FCA5A5;">Obnovit výchozí vše</button>
+        </div>
+        <p class="table-hint">Zkratky: ← / → posun · T / Mezerník start/pauza času · R reset času · B zamrazit · S přehled slidů · N nastavení · M zvuk · F fullscreen.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZÁLOŽKA 2: VÝBĚR OTÁZEK (90) -->
+  <div class="tab-panel" id="tab-picker">
+    <div class="picker-bar">
+      <div class="btn-row">
+        <button class="btn sm accent" data-pfilter="1">Blok 1 (<span id="cnt-b1">0</span>)</button>
+        <button class="btn sm ghost" data-pfilter="2">Blok 2 (<span id="cnt-b2">0</span>)</button>
+        <button class="btn sm ghost" data-pfilter="3">Blok 3 (<span id="cnt-b3">0</span>)</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn sm ghost" id="btn-preset-v3">Výchozí v3 (30)</button>
+        <button class="btn sm ghost" id="btn-preset-mix">Mix v2 (30)</button>
+        <button class="btn sm ghost" id="btn-preset-novice">Jen nováčci (30)</button>
+        <button class="btn sm ghost" id="btn-preset-pro">Jen pokročilí (60)</button>
+        <button class="btn sm ghost" id="btn-preset-all">Vybrat vše (90)</button>
+        <button class="btn sm ghost" id="btn-preset-none">Zrušit vše</button>
+      </div>
+    </div>
+    <div class="picker-list" id="picker-list"></div>
+  </div>
+
+  <!-- ZÁLOŽKA 3: ROZSTŘEL, ZÁLOHY & TAHÁK -->
+  <div class="tab-panel" id="tab-extras">
+    <div class="settings-grid" style="grid-template-columns:1fr;">
+      <div class="set-card">
+        <h3>Rychlý skok na klíčové slidy</h3>
+        <div class="btn-row" id="extras-jump-btns"></div>
+      </div>
+      <div class="set-card">
+        <h3>Záložní otázky (Z1–Z3)</h3>
+        <div id="backups-list"></div>
+      </div>
+      <div class="set-card">
+        <h3>Zajímavosti pro moderátora (k přečtení o přestávkách)</h3>
+        <div id="facts-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+ * KOMPLETNÍ 90OTÁZKOVÝ ZÁSOBNÍK + ZÁLOHY + ZAJÍMAVOSTI (QUIZ_BANK)
+ * ===================================================================== */
+const QUIZ_BANK = {"questions": [
+  {"id": "N1", "block": 1, "level": "N", "q": "Co znamená název „Amway“?", "opts": ["Amazing Way", "American Way", "Always My Way", "Ada Michigan Way"], "c": 1},
+  {"id": "N2", "block": 1, "level": "N", "q": "V jakém roce a americkém státě byla společnost oficiálně založena?", "opts": ["1954, Ohio", "1962, Kalifornie", "1965, Texas", "1959, Michigan"], "c": 3},
+  {"id": "N3", "block": 1, "level": "N", "q": "Jak se jmenovala první společná distribuční firma zakladatelů Jaye Van Andela a Richa DeVose (založená roku 1949)?", "opts": ["Ja-Ri Corporation", "De-Van Direct", "Ada Trading", "MichiWay"], "c": 0},
+  {"id": "N4", "block": 1, "level": "N", "q": "Která země se v roce 1962 stala prvním zahraničním trhem (mimo USA), kam Amway expandoval?", "opts": ["Velká Británie", "Mexiko", "Kanada", "Austrálie"], "c": 2},
+  {"id": "N5", "block": 1, "level": "N", "q": "Do které evropské země vstoupil Amway v roce 1973 jako do úplně první v Evropě?", "opts": ["Velká Británie", "Německo", "Francie", "Itálie"], "c": 0},
+  {"id": "N6", "block": 1, "level": "N", "q": "Ve kterém roce začal Amway oficiálně působit v České republice?", "opts": ["1990", "1992", "1994", "1998"], "c": 2},
+  {"id": "N7", "block": 1, "level": "N", "q": "Kde sídlila úplně první „kancelář“ Jaye Van Andela a Richa DeVose v roce 1959?", "opts": ["V mrakodrapu v Chicagu", "Ve sklepech jejich vlastních rodinných domů", "V opuštěné továrně v Detroitu", "V autobuse u jezera Michigan"], "c": 1},
+  {"id": "N8", "block": 1, "level": "N", "q": "Ve kterém městečku v Michiganu leží hlavní sídlo společnosti Amway?", "opts": ["Flint", "Lansing", "Detroit", "Ada"], "c": 3},
+  {"id": "N9", "block": 1, "level": "N", "q": "Který z obou spoluzakladatelů napsal známou knihu Compassionate Capitalism (Soucitný kapitalismus) a platil za hlavní řečnickou tvář firmy?", "opts": ["Rich DeVos", "Jay Van Andel", "Carl Rehnborg", "Dick DeVos"], "c": 0},
+  {"id": "N10", "block": 1, "level": "N", "q": "Jak se jmenuje mateřská (holdingová) společnost založená v roce 2000, pod kterou Amway spadá?", "opts": ["Quixtar", "Alticor", "AmCorp", "Ada Group"], "c": 1},
+  {"id": "P1", "block": 1, "level": "P", "q": "Jak se jmenovala exkluzivní distributorská společnost pro Nutrilite, pod kterou původně spadala firma Ja-Ri Corporation (1949–1959)?", "opts": ["Mytinger & Casselberry", "Rehnborg & Sons", "California Direct", "Michigan Nutrition"], "c": 0},
+  {"id": "P2", "block": 1, "level": "P", "q": "Jaká konkrétní organizace vznikla na jaře 1959 (po sporech s tehdejším vedením Nutrilite) a dala společnosti Amway přímo její jméno?", "opts": ["American Sales Guild", "American Way Association", "Ada Direct Alliance", "Free Enterprise Club"], "c": 1},
+  {"id": "P3", "block": 1, "level": "P", "q": "Jakým autem vozil na střední škole Rich DeVos Jaye Van Andela (údajně za 25 centů týdně)?", "opts": ["Chevrolet Bel Air", "Buick Special", "Ford Model A", "Oldsmobile 88"], "c": 2},
+  {"id": "P4", "block": 1, "level": "P", "q": "Jak se původně jmenovala firma, kterou v roce 1934 založil Carl Rehnborg (před přejmenováním na Nutrilite Products, Inc. v roce 1939)?", "opts": ["Rehnborg Labs", "Alfalfa Health", "California Vitamins", "Pacific Botanics"], "c": 2},
+  {"id": "P5", "block": 1, "level": "P", "q": "Ve které zemi pobýval Carl Rehnborg v letech 1915–1927, kde pozoroval rozdíly mezi městskou a venkovskou stravou a dostal nápad na první multivitamin?", "opts": ["Indie", "Čína", "Japonsko", "Brazílie"], "c": 1},
+  {"id": "P6", "block": 1, "level": "P", "q": "Jak se původně jmenoval koncentrovaný biologicky odbouratelný čistič od chemika z Detroitu, na který v roce 1959 zakladatelé koupili práva a později ho přejmenovali na L.O.C.?", "opts": ["CleanUp", "BioDrop", "Frisk", "QuickWash"], "c": 2},
+  {"id": "P7", "block": 1, "level": "P", "q": "Jaká budova posloužila v roce 1960 jako první skutečné firemní zázemí Amway v michiganském městě Ada, když firma přerostla rodinné sklepy?", "opts": ["Bývalá pošta", "Stará stodola", "Nevyužívaná mlékárna", "Stará čerpací stanice"], "c": 3},
+  {"id": "P8", "block": 1, "level": "P", "q": "Které tři původní společnosti se v roce 1964 sloučily do jediné firmy Amway Corporation?", "opts": ["Amway Home, Amway Health, Amway Global", "Amway Sales, Amway Services a Amway Manufacturing", "Ja-Ri Sales, Ada Labs, Amway Logistics", "Amway Direct, Amway Tech, Amway Distribution"], "c": 1},
+  {"id": "P9", "block": 1, "level": "P", "q": "Která země se v roce 1971 stala vůbec prvním trhem Amway mimo Severní Ameriku?", "opts": ["Velká Británie", "Japonsko", "Austrálie", "Nový Zéland"], "c": 2},
+  {"id": "P10", "block": 1, "level": "P", "q": "Který asijský trh otevřel Amway jako úplně první v roce 1974?", "opts": ["Japonsko", "Malajsie", "Tchaj-wan", "Hongkong"], "c": 3},
+  {"id": "P11", "block": 1, "level": "P", "q": "Poblíž pobřeží které karibské země ztroskotala v roce 1950 dřevěná plachetnice Elizabeth, se kterou se Rich a Jay plavili do Jižní Ameriky?", "opts": ["Jamajka", "Kuba", "Portoriko", "Bahamy"], "c": 1},
+  {"id": "P12", "block": 1, "level": "P", "q": "Ve kterém roce koupil Amway většinový podíl v Nutrilite Products, Inc. – a kdy ji následně ovládl stoprocentně?", "opts": ["1968 a 1984", "1972 a 1994", "1975 a 1990", "1979 a 1999"], "c": 1},
+  {"id": "P13", "block": 1, "level": "P", "q": "Jak se původně jmenoval historický hotel v centru Grand Rapids, který Amway zrekonstruoval a v roce 1981 otevřel jako Amway Grand Plaza Hotel?", "opts": ["Pantlind Hotel", "Grand Michigan Hotel", "Van Andel Inn", "Wolverine Plaza"], "c": 0},
+  {"id": "P14", "block": 1, "level": "P", "q": "Ve kterém evropském městě (a pod vedením kterého chirurga) podstoupil Rich DeVos v roce 1997 úspěšnou transplantaci srdce?", "opts": ["V Ženevě (Christiaan Barnard)", "V Mnichově (Werner Forssmann)", "V Londýně (sir Magdi Yacoub)", "V Paříži (Alexis Carrel)"], "c": 2},
+  {"id": "P15", "block": 1, "level": "P", "q": "Ve kterých letech zemřeli oba spoluzakladatelé – nejprve Jay Van Andel a poté Rich DeVos?", "opts": ["2001 a 2015", "2004 a 2018", "2006 a 2017", "2002 a 2020"], "c": 1},
+  {"id": "P16", "block": 1, "level": "P", "q": "Které dvě klíčové pojistky (Amway Safeguards) potvrdilo v roce 1979 rozhodnutí amerického úřadu FTC vedle práva na zpětný odkup zboží?", "opts": ["Pravidlo 50 % a 5 zákazníků", "Pravidlo 70 % a 10 maloobchodních zákazníků", "Pravidlo 80 % a 3 zákazníků", "Pravidlo 60 % a 15 zákazníků"], "c": 1},
+  {"id": "P17", "block": 1, "level": "P", "q": "Který ze synů Richa DeVose zastával v letech 1993–2002 funkci prezidenta Amway (než později kandidoval na guvernéra Michiganu)?", "opts": ["Doug DeVos", "Dick DeVos", "Dan DeVos", "David DeVos"], "c": 1},
+  {"id": "P18", "block": 1, "level": "P", "q": "Která mezinárodní organizace udělila Amway v roce 1989 cenu Achievement Award za péči o životní prostředí a biologicky odbouratelné výrobky?", "opts": ["Greenpeace", "WWF", "UNEP (Program OSN pro životní prostředí)", "UNESCO"], "c": 2},
+  {"id": "P19", "block": 1, "level": "P", "q": "Jaký zásadní zásah postihl trh Amway v Číně v roce 1998 (pouhé tři roky po vstupu v roce 1995)?", "opts": ["Zákaz dovozu doplňků stravy", "Dočasný vládní zákaz přímého prodeje (nutnost přejít na síť kamenných obchodů)", "Znárodnění místních továren", "Zákaz používání značky Amway v čínštině"], "c": 1},
+  {"id": "P20", "block": 1, "level": "P", "q": "Ve kterém evropském městě sídlí velké centrum sdílených služeb Amway Business Centre Europe (ABCE), které zajišťuje podporu mimo jiné i pro Českou republiku?", "opts": ["Mnichov", "Venlo", "Krakov", "Budapešť"], "c": 2},
+  {"id": "N11", "block": 2, "level": "N", "q": "Který byl úplně první vlastní produkt, který Amway uvedl na trh v roce 1959?", "opts": ["Zubní pasta Glister", "Prací prášek SA8", "Univerzální čistič L.O.C.", "Prostředek na nádobí Dish Drops"], "c": 2},
+  {"id": "N12", "block": 2, "level": "N", "q": "Co přesně znamená zkratka L.O.C.?", "opts": ["Low Odor Chemical", "Liquid Organic Cleaner", "Light Oil Control", "Long-lasting Optimal Care"], "c": 1},
+  {"id": "N13", "block": 2, "level": "N", "q": "Která značka pod křídly Amway je o 25 let starší než samotný Amway (vznikla už v roce 1934)?", "opts": ["Artistry", "eSpring", "Satinique", "Nutrilite"], "c": 3},
+  {"id": "N14", "block": 2, "level": "N", "q": "Kdo byl zakladatelem značky Nutrilite a průkopníkem rostlinných doplňků stravy?", "opts": ["Carl Rehnborg", "William Procter", "John Harvey Kellogg", "Robert Wood Johnson"], "c": 0},
+  {"id": "N15", "block": 2, "level": "N", "q": "Jakou kombinaci technologií využívá systém na úpravu vody eSpring k likvidaci bakterií a virů?", "opts": ["Pouze vyvaření vody na 100 °C", "Pískový filtr a ozón", "Uhlíkový filtr a UV-C záření", "Magnetickou rezonanci"], "c": 2},
+  {"id": "N16", "block": 2, "level": "N", "q": "Která produktová řada Amway se zaměřuje výhradně na péči o vlasy?", "opts": ["Glister", "Satinique", "iCook", "G&H"], "c": 1},
+  {"id": "N17", "block": 2, "level": "N", "q": "Která kosmetická značka Amway byla dlouhá léta oficiálním sponzorem soutěže Miss America?", "opts": ["Lumina", "Velour", "BeautyWay", "Artistry"], "c": 3},
+  {"id": "N18", "block": 2, "level": "N", "q": "Jak se jmenuje řada energetických nápojů a sportovní výživy od Amway s dvojpísmenným názvem?", "opts": ["XS", "XL", "XD", "XP"], "c": 0},
+  {"id": "N19", "block": 2, "level": "N", "q": "Která řada Amway je zaměřená na péči o ústní dutinu?", "opts": ["CareDent", "Glister", "SmileUp", "OraClean"], "c": 1},
+  {"id": "N20", "block": 2, "level": "N", "q": "Která ikonická řada pracích prostředků od Amway nese název složený ze dvou písmen a jedné číslice?", "opts": ["W5", "X7", "SA8", "P4"], "c": 2},
+  {"id": "P21", "block": 2, "level": "P", "q": "V jakém mexickém státě leží slavná organická farma Nutrilite Rancho El Petacal?", "opts": ["Oaxaca", "Jalisco", "Yucatán", "Sonora"], "c": 1},
+  {"id": "P22", "block": 2, "level": "P", "q": "Který tropický plod je hlavním pokladem brazilské farmy Nutrilite Ubajara a slouží jako klíčový přírodní zdroj vitaminu C?", "opts": ["Camu camu", "Rakytník", "Třešeň acerola", "Šípek"], "c": 2},
+  {"id": "P23", "block": 2, "level": "P", "q": "Které tři rostliny použil Carl Rehnborg jako hlavní základ svého úplně prvního rostlinného multivitaminu?", "opts": ["Vojtěška (alfalfa), potočnice lékařská a petržel", "Špenát, kopřiva a máta", "Brokolice, mrkev a pampeliška", "Meduňka, vojtěška a řasa spirulina"], "c": 0},
+  {"id": "P24", "block": 2, "level": "P", "q": "Ve kterém čínském městě otevřela značka Nutrilite v roce 2015 své Botanické výzkumné centrum (CBRC) zaměřené na tradiční čínskou medicínu?", "opts": ["Šanghaj", "Kanton (Kwang-čou)", "Wu-si (Wuxi)", "Šen-čen"], "c": 2},
+  {"id": "P25", "block": 2, "level": "P", "q": "Jak se jmenuje patentovaný komplex v moderní verzi Nutrilite Double X kombinující výtažky z rozmarýnu, kurkumy a kvercetinu z fava d'anta?", "opts": ["BioShield™", "PhytoProtect™", "NutriGuard™", "GreenCore™"], "c": 1},
+  {"id": "P26", "block": 2, "level": "P", "q": "Kolik přesně kroků má oficiální proces sledovatelnosti Nutrilite (Seed to Supplement – od výběru rostliny a semínka až po konečný doplněk)?", "opts": ["5 kroků", "7 kroků", "9 kroků", "12 kroků"], "c": 2},
+  {"id": "P27", "block": 2, "level": "P", "q": "Který dravý pták pomáhá na farmách Nutrilite (např. pomocí desítek hnízdních budek na Rancho El Petacal) přirozeně likvidovat hlodavce bez chemie?", "opts": ["Poštolka obecná", "Sova pálená", "Káně lesní", "Orel skalní"], "c": 1},
+  {"id": "P28", "block": 2, "level": "P", "q": "Až do jak malé velikosti částic zachytí nečistoty lisovaný uhlíkový blok v systému eSpring (při zachování minerálů jako vápník a hořčík)?", "opts": ["5 mikrometrů", "1 mikrometr", "0,2 mikrometru", "0,05 mikrometru"], "c": 2},
+  {"id": "P29", "block": 2, "level": "P", "q": "Jak se jmenuje technologie bezdrátového (indukčního) přenosu energie, která proslavila klasickou generaci eSpring?", "opts": ["eCoupled™", "HydroWave™", "MagneCharge™", "AquaLink™"], "c": 0},
+  {"id": "P30", "block": 2, "level": "P", "q": "Jedna filtrační vložka eSpring upraví 5 000 litrů vody. Kolik klasických půllitrových plastových lahví tím přesně nahradí?", "opts": ["2 500 lahví", "5 000 lahví", "10 000 lahví", "20 000 lahví"], "c": 2},
+  {"id": "P31", "block": 2, "level": "P", "q": "Jakou minimální velikost částic dokáže podle specifikace zachytit HEPA filtr čističky vzduchu Atmosphere Sky (s účinností 99,99 %)?", "opts": ["0,3 mikrometru", "0,03 mikrometru", "0,01 mikrometru", "0,0024 mikrometru"], "c": 3},
+  {"id": "P32", "block": 2, "level": "P", "q": "Označení BIOQUEST Formula™ na obalech Amway Home garantuje tři vlastnosti. Která z následujících mezi ně NEPATŘÍ?", "opts": ["Vysoce koncentrované", "Biologicky odbouratelné", "Dermatologicky testované", "Vyrobené stoprocentně bez vody"], "c": 3},
+  {"id": "P33", "block": 2, "level": "P", "q": "Z jaké přírodní suroviny pocházely čisticí tenzidy v původním čističi L.O.C. z roku 1959 (místo ropných a fosfátových látek)?", "opts": ["Z palmového vosku", "Z kokosového oleje", "Z olivového oleje", "Z kukuřičného škrobu"], "c": 1},
+  {"id": "P34", "block": 2, "level": "P", "q": "Která trojice složek je typická pro složení prostředku na ruční mytí nádobí Dish Drops, aby chránil a zjemňoval pokožku rukou?", "opts": ["Aloe vera, shiso (perila) a AHA kyseliny", "Heřmánek, glycerin a kokosová voda", "Měsíček, vitamin E a panthenol", "Levandule, lanolin a mořská sůl"], "c": 0},
+  {"id": "P35", "block": 2, "level": "P", "q": "Jak se jmenuje šetrná lešticí složka (na bázi oxidu křemičitého) v zubní pastě Glister, která odstraňuje zabarvení bez poškozování skloviny?", "opts": ["MicroPearl™", "Sylodent™", "SilicaWhite™", "EnamelSoft™"], "c": 1},
+  {"id": "P36", "block": 2, "level": "P", "q": "Jak se nazývá exkluzivní formule v zubní pastě Glister, která pomáhá navracet minerály zpět do zubní skloviny?", "opts": ["DentFix™", "BioMineral™", "REMINACT™", "FluoroShield™"], "c": 2},
+  {"id": "P37", "block": 2, "level": "P", "q": "Ve kterém roce Amway oficiálně uvedl značku kosmetiky Artistry na trh (sjednocením 11 produktů navazujících na práci Edith Rehnborg)?", "opts": ["1958", "1962", "1968", "1974"], "c": 2},
+  {"id": "P38", "block": 2, "level": "P", "q": "Která plodina pěstovaná přímo na farmách Nutrilite je hlavní podpisovou ingrediencí moderní řady pleťové kosmetiky Artistry Skin Nutrition?", "opts": ["Červený ječmen", "Bílá chia semínka", "Semínka černuchy", "Zlatý len"], "c": 1},
+  {"id": "P39", "block": 2, "level": "P", "q": "Jak se jmenuje speciální metoda vaření v nerezovém nádobí iCook s minimem vody a při nízké teplotě (vodní uzávěr pod poklicí)?", "opts": ["VITALOK™", "OPTITEMP™", "DURAMIC™", "HYDROSEAL™"], "c": 0},
+  {"id": "P40", "block": 2, "level": "P", "q": "Jak se jmenuje patentovaný obnovující komplex lipidů, kreatinu a kyseliny 18-MEA obsažený ve vlasové péči Satinique?", "opts": ["KERAPRO™", "ENERJUVE™", "SHINEPLEX™", "TRICOBOOST™"], "c": 1},
+  {"id": "N21", "block": 3, "level": "N", "q": "Pod jakou burzovní zkratkou (tickerem) se mateřská společnost Amway obchoduje na americké burze?", "opts": ["AMWY", "AWM", "AMVG", "Pod žádnou – je to soukromá rodinná firma"], "c": 3},
+  {"id": "N22", "block": 3, "level": "N", "q": "Který slavný basketbalový klub z NBA vlastní rodina Richa DeVose už od roku 1991?", "opts": ["Chicago Bulls", "Miami Heat", "Orlando Magic", "Detroit Pistons"], "c": 2},
+  {"id": "N23", "block": 3, "level": "N", "q": "Ve kterých třech zemích provozuje značka Nutrilite své vlastní certifikované organické farmy?", "opts": ["USA, Mexiko a Brazílie", "Kanada, Španělsko a Indie", "USA, Čína a Austrálie", "Mexiko, Argentina a Polsko"], "c": 0},
+  {"id": "N24", "block": 3, "level": "N", "q": "Pod jakou značkou nabízí Amway své čističky vzduchu?", "opts": ["PureFlow", "Atmosphere", "AirFresh", "ClearBreeze"], "c": 1},
+  {"id": "N25", "block": 3, "level": "N", "q": "Jak se v Severní Americe v letech 1999–2008 jmenovala internetová větev Amway, než se vrátila k původnímu jménu?", "opts": ["WebWay", "NetLife", "AmNet", "Quixtar"], "c": 3},
+  {"id": "N26", "block": 3, "level": "N", "q": "Jaký neobvyklý podnik provozovali Jay Van Andel a Rich DeVos společně hned po 2. světové válce?", "opts": ["Leteckou školu s hydroplánem (Wolverine Air Service)", "Autoservis pro nákladní auta", "Pekárnu v Detroitu", "Místní tištěné noviny"], "c": 0},
+  {"id": "N27", "block": 3, "level": "N", "q": "Který americký federální úřad v roce 1979 rozhodl, že Amway není nelegální pyramidová hra (a nastavil pravidla pro přímý prodej)?", "opts": ["FDA", "FBI", "FTC (Federální obchodní komise)", "CIA"], "c": 2},
+  {"id": "N28", "block": 3, "level": "N", "q": "Jak se jmenuje řada kuchyňského nádobí (hrnců a pánví) od společnosti Amway?", "opts": ["HomeChef", "iCook", "VitaPan", "AmKitchen"], "c": 1},
+  {"id": "N29", "block": 3, "level": "N", "q": "Jak se jmenuje známá řada tělové kosmetiky (sprchové gely, mýdla, krémy) pod hlavičkou Amway?", "opts": ["G&H", "B&S", "N&P", "C&D"], "c": 0},
+  {"id": "N30", "block": 3, "level": "N", "q": "Kolik let přesně letos na Silvestra (2026) uplynulo od založení společnosti Amway v roce 1959?", "opts": ["65 let", "66 let", "67 let", "68 let"], "c": 2},
+  {"id": "P41", "block": 3, "level": "P", "q": "Které dvě regionální společnosti Amway se v 90. letech krátce obchodovaly na burze (včetně NYSE), než je rodiny koupily zpět?", "opts": ["Amway Japan Limited a Amway Asia Pacific", "Amway Europe a Amway Canada", "Amway UK a Amway Australia", "Amway Korea a Amway Latin America"], "c": 0},
+  {"id": "P42", "block": 3, "level": "P", "q": "Která dceřiná společnost holdingu Alticor vyvinula bezdrátový přenos eCoupled™ (použitý v eSpringu) a byla zakládajícím členem konsorcia Wireless Power Consortium (standard Qi pro nabíjení mobilů)?", "opts": ["AdaTech Labs", "Fulton Innovation", "Alticor Power", "Grand Rapids Wireless"], "c": 1},
+  {"id": "P43", "block": 3, "level": "P", "q": "Jak se jmenuje výrobní a logistická divize holdingu Alticor, která zajišťuje vývoj, výrobu a dodavatelský řetězec i pro externí klienty?", "opts": ["Alticor Logistics", "Access Business Group", "Michigan Supply Corp.", "Global Direct Partners"], "c": 1},
+  {"id": "P44", "block": 3, "level": "P", "q": "Od kterého do kterého měsíce trvá oficiální kvalifikační (fiskální) rok Amway?", "opts": ["Od 1. ledna do 31. prosince", "Od 1. dubna do 31. března", "Od 1. září do 31. srpna", "Od 1. října do 30. září"], "c": 2},
+  {"id": "P45", "block": 3, "level": "P", "q": "Jaký je přesný rozdíl mezi zkratkami PV a BV v kompenzačním plánu Amway?", "opts": ["PV je roční obrat, BV je měsíční obrat", "PV je bezměnová bodová hodnota pro % úroveň; BV je peněžní obrat (bez DPH) pro výpočet provize", "PV platí pro Nutrilite, BV pro ostatní značky", "PV počítá jen osobní nákupy, BV jen nákupy skupiny"], "c": 1},
+  {"id": "P46", "block": 3, "level": "P", "q": "Kolik měsíců na úrovni 21 % (10 000 PV) je podle klasických pravidel potřeba k získání titulu Platinum (a pro Founders Platinum)?", "opts": ["3 měsíce / 9 měsíců", "4 měsíce / 10 měsíců", "6 měsíců (z toho min. 3 po sobě) / 12 měsíců", "6 měsíců po sobě / 12 měsíců"], "c": 2},
+  {"id": "P47", "block": 3, "level": "P", "q": "Jaký měsíční bodový objem v osobní skupině (mimo odštěpené 21% linie) vyžaduje klasický Ruby Bonus (Rubínová úroveň)?", "opts": ["12 000 PV", "15 000 PV", "18 000 PV", "20 000 PV"], "c": 1},
+  {"id": "P48", "block": 3, "level": "P", "q": "Jaké procento z BV odštěpené kvalifikované 21% skupiny představuje základní Leadership Bonus (Bonus za vedení)?", "opts": ["3 %", "4 %", "6 %", "9 %"], "c": 2},
+  {"id": "P49", "block": 3, "level": "P", "q": "Kolik kvalifikovaných skupin v první linii vyžadují postupně úrovně Executive Diamond, Double Diamond a Crown Ambassador (tradiční pravidlo)?", "opts": ["6 / 10 / 15", "8 / 12 / 18", "9 / 12 / 20", "9 / 15 / 24"], "c": 2},
+  {"id": "P50", "block": 3, "level": "P", "q": "Za jakou přibližnou částku koupila v září roku 1991 rodina spoluzakladatele Richa DeVose basketbalový klub NBA Orlando Magic?", "opts": ["25 milionů USD", "85 milionů USD", "210 milionů USD", "450 milionů USD"], "c": 1},
+  {"id": "P51", "block": 3, "level": "P", "q": "Kterou vysokou vládní funkci ve Spojených státech zastávala v letech 2017–2021 Betsy DeVos (manželka Dicka DeVose)?", "opts": ["Ministryně obchodu USA", "Ministryně zdravotnictví USA", "Ministryně školství USA", "Velvyslankyně USA při OSN"], "c": 2},
+  {"id": "P52", "block": 3, "level": "P", "q": "Který profesionální hokejový tým hraje domácí zápasy ve Van Andel Areně v Grand Rapids a jako farma kterého klubu NHL působí?", "opts": ["Chicago Wolves (Vegas)", "Grand Rapids Griffins (Detroit Red Wings)", "Cleveland Monsters (Columbus)", "Milwaukee Admirals (Nashville)"], "c": 1},
+  {"id": "P53", "block": 3, "level": "P", "q": "Na jaký typ vědeckého výzkumu se primárně zaměřuje neziskový Van Andel Institute v Grand Rapids (založený roku 1996)?", "opts": ["Jaderná fyzika a materiály", "Kvantové počítače", "Rakovina a neurodegenerativní onemocnění (včetně Parkinsonovy choroby)", "Obnovitelné zdroje energie"], "c": 2},
+  {"id": "P54", "block": 3, "level": "P", "q": "Se kterým slavným italským fotbalovým velkoklubem (a jeho výzkumným centrem) dlouhodobě spolupracovala značka Nutrilite jako oficiální partner pro výživu?", "opts": ["Juventus Turín", "Inter Milán", "AC Milán (MilanLab)", "AS Řím"], "c": 2},
+  {"id": "P55", "block": 3, "level": "P", "q": "Který bývalý světový rekordman v běhu na 100 metrů (a po boku kterého brazilského fotbalisty) působil jako globální ambasador značky Nutrilite?", "opts": ["Justin Gatlin a Pelé", "Asafa Powell a Ronaldinho", "Tyson Gay a Kaká", "Yohan Blake a Ronaldo"], "c": 1},
+  {"id": "P56", "block": 3, "level": "P", "q": "Zatímco Rich DeVos napsal knihu Compassionate Capitalism, jak se jmenuje autobiografie Jaye Van Andela z roku 1998?", "opts": ["Simply Jay", "An Enterprising Life (Podnikavý život)", "Building from Ada", "The American Dream Way"], "c": 1},
+  {"id": "P57", "block": 3, "level": "P", "q": "Jak se jmenuje globální charitativní iniciativa Amway a Nutrilite proti podvýživě dětí do 5 let (využívající speciální mikroživinové sáčky Nutrilite Little Bits)?", "opts": ["Nutrilite Care", "Power of 5 (Síla pěti)", "First Five", "Green Future"], "c": 1},
+  {"id": "P58", "block": 3, "level": "P", "q": "S jakou prestižní německou univerzitou dlouhodobě spolupracuje Amway na vydávání každoroční studie AGER (Global Entrepreneurship Report)?", "opts": ["Humboldtova univerzita v Berlíně", "Univerzita v Heidelbergu", "Technická univerzita v Mnichově (TUM)", "Univerzita Ludwiga-Maximiliána v Mnichově"], "c": 2},
+  {"id": "P59", "block": 3, "level": "P", "q": "Jak zní oficiální pětipísmenná zkratka světové federace asociací přímého prodeje, v jejímž čele stáli i vrcholní představitelé Amway?", "opts": ["IGDSA", "WFDSA", "GDSSA", "IFDSP"], "c": 1},
+  {"id": "P60", "block": 3, "level": "P", "q": "Jaký sponzorský milník spojil v roce 2009 americký fotbalový klub MLS San Jose Earthquakes se značkou Amway?", "opts": ["Stadion se přejmenoval na Amway Field", "Amway Global se stal hlavním sponzorem přímo na přední straně jejich dresů", "Hráči museli povinně nosit náramky Nutrilite", "Amway odkoupil kontrolní balík akcií klubu"], "c": 1}
+],
+"backups": [
+  {"id": "Z1", "label": "Záloha 1", "q": "Co původně znamenala písmena v názvu tělové kosmetiky G&H?", "a": "Glycerin & Honey (dnes šířeji Goodness & Health)"},
+  {"id": "Z2", "label": "Záloha 2", "q": "Který bývalý distributor Amway založil v Kalifornii značku XS Energy (odkoupenou Amway v roce 2015)?", "a": "David Vanderveen (společně se Scottem Coonem)"},
+  {"id": "Z3", "label": "Záloha 3", "q": "Kolik hodin je o naší silvestrovské půlnoci (CET) v centrále Amway v michiganském městě Ada (EST)?", "a": "18:00 téhož dne (zimní rozdíl je 6 hodin)"}
+],
+"funFacts": [
+  {"title": "Ztroskotání cestou za snem", "text": "Ještě před vznikem Amway si oba zakladatelé v roce 1950 koupili dřevěnou plachetnici Elizabeth a vyrazili do Jižní Ameriky. Loď se poškodila a potopila v Karibiku — oba ale cestu dokončili jinou dopravou."},
+  {"title": "Létání z řeky a drive-in restaurace", "text": "Po válce učili lidi létat v hydroplánu přímo z řeky Grand River, protože neměli klasické letiště. Po prodeji letecké školy si otevřeli Riverside Drive-In, jednu z prvních drive-in restaurací v oblasti Grand Rapids."},
+  {"title": "Stadion NBA", "text": "Domácí hala Orlando Magic nesla dlouhé roky název Amway Center (předtím Amway Arena). Od konce roku 2023 se po změně sponzora jmenuje Kia Center, ale rodina DeVos zůstává majitelem klubu."},
+  {"title": "Ekologie předběhla dobu", "text": "Koncentrovaný čistič L.O.C. přišel na trh v roce 1959 s důrazem na biologickou odbouratelnost — zhruba o deset let dříve, než se ekologie v domácnostech stala běžným tématem."},
+  {"title": "Historický verdikt FTC (1979)", "text": "Americká Federální obchodní komise potvrdila, že Amway není nelegální pyramidová hra. Případ nastavil pravidla pro celý obor přímého prodeje (důraz na skutečný prodej koncovým zákazníkům)."},
+  {"title": "Otisk v Grand Rapids", "text": "V okolí městečka Ada a ve městě Grand Rapids nesou jména DeVos a Van Andel mnohé veřejné stavby — od dětské nemocnice přes kongresové centrum a hokejovou arénu až po výzkumný institut a historický hotel Amway Grand Plaza."}
+]};
+
+const DEFAULT_SELECTED = ["N1","N2","N6","N7","P3","P5","P6","P7","P9","P20","N11","N12","N15","N18","P22","P26","P27","P30","P31","P38","N21","N22","N30","P42","P44","P47","P50","P54","P55","P57"];
+const MIX_V2_SELECTED  = ["N1","N2","N6","N8","P3","P5","P6","P11","P12","P16","N12","N13","N15","N19","P22","P23","P26","P27","P30","P31","N21","N22","N30","P42","P44","P45","P48","P52","P54","P57"];
+
+const TIEBREAKER_PRESETS = {
+  R1: { q: "Kolik kilometrů vzdušnou čarou dělí centrum Prahy a sídlo Amway v michiganském městě Ada?", target: "7100", unit: "km" },
+  R2: { q: "Kolik dní celkem přesně uplynulo od 1. ledna 1959 do 31. prosince 2026 (včetně krajních dnů a 17 přestupných let)?", target: "24837", unit: "dní" },
+  R3: { q: "Kolik minut přesně má celý kalendářní rok 2026 (nepřestupný rok = 365 dní)?", target: "525600", unit: "minut" }
+};
+
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "silvestr_amway_2026_v4";
+
+// Jemná offline SVG pozadí (pro režim bgMode = "thematic")
+function svgDataUrl(svg) {
+  return 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
+}
+const BG_THEMES = {
+  intro: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#fbfaf7"/><g stroke="#e6dfd0" fill="none" stroke-width="1.5"><circle cx="1320" cy="450" r="340"/><circle cx="1320" cy="450" r="260" stroke-dasharray="4 14"/><line x1="1320" y1="80" x2="1320" y2="140"/><line x1="1320" y1="760" x2="1320" y2="820"/></g><text x="1480" y="835" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="140" font-weight="800" fill="#ece5d5">2026</text></svg>`),
+  block1: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#faf8f3"/><g stroke="#ebe4d4" stroke-width="1"><line x1="0" y1="180" x2="1600" y2="180"/><line x1="0" y1="360" x2="1600" y2="360"/><line x1="0" y1="540" x2="1600" y2="540"/><line x1="0" y1="720" x2="1600" y2="720"/><line x1="120" y1="0" x2="120" y2="900"/></g><text x="1540" y="820" text-anchor="end" font-family="Georgia,serif" font-size="220" font-weight="700" fill="#e8e0cc">1959</text></svg>`),
+  block2: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#f4f8f5"/><g stroke="#c9dfd2" fill="none" stroke-width="2"><path d="M1260 880 C1230 620, 1410 380, 1580 180"/><path d="M1320 710 C1180 650, 1140 520, 1240 430 C1310 510, 1340 610, 1320 710 Z"/><path d="M1395 530 C1490 480, 1550 380, 1520 280 C1430 330, 1380 430, 1395 530 Z"/><circle cx="140" cy="790" r="190" stroke-width="1.2"/></g></svg>`),
+  block3: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#f3f6fa"/><g stroke="#dce4ef" fill="none" stroke-width="1"><line x1="0" y1="750" x2="1600" y2="750"/><line x1="0" y1="600" x2="1600" y2="600"/><line x1="0" y1="450" x2="1600" y2="450"/><line x1="0" y1="300" x2="1600" y2="300"/></g><g fill="#e3eaf3"><rect x="1180" y="640" width="60" height="260"/><rect x="1265" y="540" width="60" height="360"/><rect x="1350" y="420" width="60" height="480"/><rect x="1435" y="290" width="60" height="610"/></g></svg>`),
+  pause1: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#f9f9f7"/><g stroke="#e0e0d8" fill="none" stroke-width="2"><circle cx="1300" cy="450" r="320"/><circle cx="1300" cy="450" r="240"/><rect x="1250" y="95" width="100" height="25"/></g></svg>`),
+  pause2: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#f6f6f6"/><g stroke="#d4d4d4" fill="none" stroke-width="2"><line x1="80" y1="80" x2="180" y2="80"/><line x1="80" y1="80" x2="80" y2="180"/><line x1="1520" y1="80" x2="1420" y2="80"/><line x1="1520" y1="80" x2="1520" y2="180"/><line x1="80" y1="820" x2="180" y2="820"/><line x1="80" y1="820" x2="80" y2="720"/><line x1="1520" y1="820" x2="1420" y2="820"/><line x1="1520" y1="820" x2="1520" y2="720"/></g></svg>`)
+};
+
+// Tematické zamrazovací SVG ilustrace z v3
+const PAUSE_SVGS = {
+  p1: `<svg viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="675" fill="#FFFFFF"/>
+    <circle cx="600" cy="340" r="240" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+    <circle cx="600" cy="340" r="195" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 10"/>
+    <g stroke="#1E3A5F" stroke-opacity="0.16" fill="none" stroke-width="1.8">
+      <ellipse cx="600" cy="340" rx="95" ry="195"/>
+      <ellipse cx="600" cy="340" rx="195" ry="70"/>
+      <line x1="405" y1="340" x2="795" y2="340"/>
+      <line x1="600" y1="145" x2="600" y2="535"/>
+    </g>
+    <g transform="translate(250,210)">
+      <circle cx="0" cy="0" r="88" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="3"/>
+      <circle cx="0" cy="0" r="76" fill="none" stroke="#C89B3C" stroke-width="1.5"/>
+      <polygon points="0,-68 14,-14 0,0 -14,-14" fill="#1E3A5F"/>
+      <polygon points="0,68 14,14 0,0 -14,14" fill="#C89B3C"/>
+      <polygon points="68,0 14,14 0,0 14,-14" fill="#0F766E"/>
+      <polygon points="-68,0 -14,14 0,0 -14,-14" fill="#64748B"/>
+      <text x="0" y="-98" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="800" fill="#1E3A5F">S</text>
+      <circle cx="0" cy="0" r="7" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(880,475)">
+      <polygon points="0,-130 -38,-55 38,-55" fill="#0F766E"/>
+      <polygon points="0,-100 -48,-18 48,-18" fill="#0F766E" opacity="0.88"/>
+      <polygon points="0,-65 -58,25 58,25" fill="#1E3A5F"/>
+      <rect x="-7" y="25" width="14" height="32" fill="#78350F" rx="2"/>
+      <g transform="translate(78,18) scale(0.76)">
+        <polygon points="0,-130 -38,-55 38,-55" fill="#0F766E"/>
+        <polygon points="0,-100 -48,-18 48,-18" fill="#1E3A5F"/>
+        <polygon points="0,-65 -58,25 58,25" fill="#0F766E"/>
+        <rect x="-7" y="25" width="14" height="32" fill="#78350F" rx="2"/>
+      </g>
+    </g>
+    <g transform="translate(520,440)">
+      <path d="M-85,0 Q0,38 95,0 L78,-14 L-72,-14 Z" fill="#1E3A5F"/>
+      <line x1="0" y1="-14" x2="0" y2="-165" stroke="#1E3A5F" stroke-width="5"/>
+      <path d="M6,-155 L88,-28 L6,-28 Z" fill="#C89B3C"/>
+      <path d="M-6,-135 L-64,-28 L-6,-28 Z" fill="#0F766E" opacity="0.85"/>
+      <path d="M-125,22 Q-90,10 -55,22 T15,22 T85,22 T145,22" fill="none" stroke="#0284C7" stroke-width="3" opacity="0.45"/>
+    </g>
+    <g transform="translate(915,225)">
+      <rect x="-85" y="-12" width="165" height="34" rx="6" fill="#1E3A5F"/>
+      <path d="M-62,-12 L-54,-52 L28,-52 L38,-12 Z" fill="#1E3A5F"/>
+      <rect x="-42" y="-42" width="28" height="22" rx="3" fill="#E0F2FE"/>
+      <rect x="-4" y="-42" width="28" height="22" rx="3" fill="#E0F2FE"/>
+      <circle cx="-48" cy="24" r="21" fill="#0F172A"/>
+      <circle cx="-48" cy="24" r="10" fill="#C89B3C"/>
+      <circle cx="48" cy="24" r="21" fill="#0F172A"/>
+      <circle cx="48" cy="24" r="10" fill="#C89B3C"/>
+    </g>
+    <text x="600" y="96" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" letter-spacing="8" fill="#1E3A5F">1959 — HISTORIE &amp; EXPANZE</text>
+  </svg>`,
+  p2: `<svg viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="675" fill="#FFFFFF"/>
+    <circle cx="600" cy="340" r="235" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="2.5"/>
+    <g transform="translate(275,390) rotate(-18)">
+      <path d="M0,130 C-110,40 -105,-110 0,-165 C105,-110 110,40 0,130 Z" fill="#0F766E" opacity="0.9"/>
+      <path d="M0,130 L0,-135" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0,55 L-42,15 M0,55 L42,15 M0,-15 L-38,-50 M0,-15 L38,-50" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <g transform="translate(600,320)">
+      <path d="M0,-135 C48,-60 88,-4 88,52 C88,101 49,140 0,140 C-49,140 -88,101 -88,52 C-88,-4 -48,-60 0,-135 Z" fill="#0284C7" opacity="0.88"/>
+      <path d="M-28,62 C-28,28 -10,-6 6,-32" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.65"/>
+      <circle cx="110" cy="-65" r="18" fill="#BAE6FD"/>
+      <circle cx="135" cy="-22" r="11" fill="#99F6E4"/>
+      <circle cx="-115" cy="-35" r="14" fill="#CCFBF1"/>
+    </g>
+    <g transform="translate(895,435)">
+      <path d="M-15,-90 C15,-45 35,-15 48,18" stroke="#0F766E" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M-15,-90 C-35,-45 -45,-10 -50,26" stroke="#0F766E" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M-15,-90 C15,-128 55,-122 72,-92 C35,-85 8,-86 -15,-90 Z" fill="#0F766E"/>
+      <circle cx="-50" cy="38" r="38" fill="#E11D48"/>
+      <circle cx="-62" cy="24" r="9" fill="#FFFFFF" opacity="0.45"/>
+      <circle cx="48" cy="30" r="42" fill="#BE123C"/>
+      <circle cx="34" cy="14" r="10" fill="#FFFFFF" opacity="0.45"/>
+    </g>
+    <g transform="translate(915,205)">
+      <path d="M0,-58 C42,-58 58,-22 52,32 C46,68 24,84 0,84 C-24,84 -46,68 -52,32 C-58,-22 -42,-58 0,-58 Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="3"/>
+      <path d="M-28,-22 C-28,-40 0,-38 0,-18 C0,-38 28,-40 28,-22 C28,2 8,8 0,18 C-8,8 -28,2 -28,-22 Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+      <circle cx="-13" cy="-16" r="4.5" fill="#0F172A"/>
+      <circle cx="13" cy="-16" r="4.5" fill="#0F172A"/>
+      <polygon points="0,-6 -5,6 5,6" fill="#C89B3C"/>
+    </g>
+    <text x="600" y="96" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" letter-spacing="8" fill="#0F766E">PŘÍRODA, VĚDA &amp; TECHNOLOGIE</text>
+  </svg>`,
+  p3: `<svg viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="675" fill="#FFFFFF"/>
+    <g stroke-width="3.5" stroke-linecap="round">
+      <g transform="translate(275,210)" stroke="#C89B3C">
+        <line x1="0" y1="-22" x2="0" y2="-68"/><line x1="0" y1="22" x2="0" y2="68"/>
+        <line x1="-22" y1="0" x2="-68" y2="0"/><line x1="22" y1="0" x2="68" y2="0"/>
+        <line x1="16" y1="-16" x2="48" y2="-48"/><line x1="-16" y1="-16" x2="-48" y2="-48"/>
+        <line x1="16" y1="16" x2="48" y2="48"/><line x1="-16" y1="16" x2="-48" y2="48"/>
+      </g>
+      <g transform="translate(925,220)" stroke="#1E3A5F">
+        <line x1="0" y1="-18" x2="0" y2="-58"/><line x1="0" y1="18" x2="0" y2="58"/>
+        <line x1="-18" y1="0" x2="-58" y2="0"/><line x1="18" y1="0" x2="58" y2="0"/>
+        <line x1="13" y1="-13" x2="42" y2="-42"/><line x1="-13" y1="-13" x2="-42" y2="-42"/>
+        <line x1="13" y1="13" x2="42" y2="42"/><line x1="-13" y1="13" x2="-42" y2="42"/>
+      </g>
+    </g>
+    <g transform="translate(600,545)">
+      <rect x="-250" y="-82" width="160" height="82" rx="8" fill="#E2E8F0"/>
+      <text x="-170" y="-32" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="800" fill="#1E293B">2</text>
+      <rect x="-82" y="-128" width="164" height="128" rx="8" fill="#1E3A5F"/>
+      <text x="0" y="-52" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">1</text>
+      <rect x="90" y="-62" width="160" height="62" rx="8" fill="#CBD5E1"/>
+      <text x="170" y="-22" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="800" fill="#1E293B">3</text>
+    </g>
+    <g transform="translate(600,305)">
+      <path d="M-76,-98 L76,-98 L62,18 C54,70 28,96 0,96 C-28,96 -54,70 -62,18 Z" fill="#C89B3C"/>
+      <path d="M-76,-78 C-118,-78 -118,-10 -66,2" fill="none" stroke="#C89B3C" stroke-width="14" stroke-linecap="round"/>
+      <path d="M76,-78 C118,-78 118,-10 66,2" fill="none" stroke="#C89B3C" stroke-width="14" stroke-linecap="round"/>
+      <rect x="-14" y="92" width="28" height="32" fill="#B45309"/>
+      <rect x="-46" y="114" width="92" height="16" rx="4" fill="#1E3A5F"/>
+      <path d="M-40,-76 L-30,8" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.38"/>
+    </g>
+    <g>
+      <circle cx="420" cy="145" r="7" fill="#C89B3C"/>
+      <circle cx="775" cy="160" r="8" fill="#1E3A5F"/>
+      <rect x="355" y="340" width="14" height="8" rx="2" fill="#B45309" transform="rotate(28 355 340)"/>
+      <rect x="835" y="355" width="16" height="8" rx="2" fill="#C89B3C" transform="rotate(-24 835 355)"/>
+      <circle cx="195" cy="410" r="6" fill="#0F766E"/>
+      <circle cx="1005" cy="425" r="7" fill="#B45309"/>
+    </g>
+    <text x="600" y="96" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" letter-spacing="8" fill="#B45309">FINÁLE • SILVESTR 2026</text>
+  </svg>`
+};
+
+function makeTieRound(presetId) {
+  const p = TIEBREAKER_PRESETS[presetId];
+  if (p) {
+    return { presetId, q: p.q, target: p.target, unit: p.unit, guesses: {}, revealed: false };
+  }
+  return { presetId: "custom", q: "Vlastní tipovací otázka pro rozstřel", target: "", unit: "", guesses: {}, revealed: false };
+}
+
+function defaultState() {
+  return {
+    teamCount: 9,
+    teams: Array.from({ length: 12 }, (_, i) => ({
+      name: `Tým ${i + 1}`,
+      b1: 0, run: 0, runTime: "", b2: 0, vid: 0, b3: 0
+    })),
+    selectedIds: [...DEFAULT_SELECTED],
+    customEdits: {},
+    videoBonusQuestion: "Jaké bylo hlavní poselství nebo detail z videa?",
+    pauseImages: { p1: null, p2: null, p3: null },
+    tiebreakerRounds: [makeTieRound("R1")],
+    settings: {
+      bgMode: "white",
+      bgOverlay: 86,
+      customBgData: null,
+      fontScale: 100,
+      showCodes: true,
+      qSeconds: 30,
+      runSeconds: 120,
+      autoStart: false,
+      soundEnabled: true,
+      soundTicks: true,
+      b3Double: false
+    },
+    slideIndex: 0,
+    pickerFilter: 1
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    const teams = Array.isArray(parsed.teams)
+      ? Array.from({ length: 12 }, (_, i) => ({ ...base.teams[i], ...(parsed.teams[i] || {}) }))
+      : base.teams;
+    const tbRounds = Array.isArray(parsed.tiebreakerRounds) && parsed.tiebreakerRounds.length > 0
+      ? parsed.tiebreakerRounds.map(r => ({ ...makeTieRound(r.presetId || "R1"), ...r, guesses: r.guesses || {} }))
+      : base.tiebreakerRounds;
+    return {
+      ...base,
+      ...parsed,
+      teamCount: Math.max(2, Math.min(12, Number(parsed.teamCount) || 9)),
+      teams,
+      selectedIds: Array.isArray(parsed.selectedIds) ? parsed.selectedIds : base.selectedIds,
+      customEdits: parsed.customEdits || {},
+      pauseImages: { ...base.pauseImages, ...(parsed.pauseImages || {}) },
+      tiebreakerRounds: tbRounds,
+      settings: { ...base.settings, ...(parsed.settings || {}) }
+    };
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    // Ošetření QuotaExceededError (např. velký vlastní obrázek)
+  }
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getQuestionById(id) {
+  const base = QUIZ_BANK.questions.find(q => q.id === id);
+  if (!base) return null;
+  const edit = state.customEdits[id];
+  return edit ? { ...base, ...edit } : base;
+}
+
+function selectedByBlock(b) {
+  return QUIZ_BANK.questions
+    .filter(q => q.block === b && state.selectedIds.includes(q.id))
+    .map(q => getQuestionById(q.id));
+}
+
+function activeTeams() {
+  return state.teams.slice(0, state.teamCount);
+}
+
+function b3Points(t) {
+  const raw = Number(t.b3 || 0);
+  return state.settings.b3Double ? raw * 2 : raw;
+}
+
+function totalFor(t, upTo) {
+  if (upTo === "b1") return Number(t.b1 || 0);
+  if (upTo === "run") return Number(t.b1 || 0) + Number(t.run || 0);
+  if (upTo === "b2") return Number(t.b1 || 0) + Number(t.run || 0) + Number(t.b2 || 0);
+  if (upTo === "vid") return Number(t.b1 || 0) + Number(t.run || 0) + Number(t.b2 || 0) + Number(t.vid || 0);
+  return Number(t.b1 || 0) + Number(t.run || 0) + Number(t.b2 || 0) + Number(t.vid || 0) + b3Points(t);
+}
+
+/* =====================================================================
+ * ČESKÉ PARSOVÁNÍ A FORMÁTOVÁNÍ ČÍSEL + VÍCEKOLOVÝ ROZSTŘEL
+ * ===================================================================== */
+function parseNumCs(str) {
+  if (str === null || str === undefined) return null;
+  const cleaned = String(str).replace(/[\s\u00A0\u202F]+/g, "").replace(",", ".");
+  if (!cleaned) return null;
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : null;
+}
+
+function fmtNumCs(num) {
+  if (num === null || num === undefined || !Number.isFinite(num)) return "—";
+  return new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 4 }).format(num);
+}
+
+function computeTieHierarchy() {
+  const teams = activeTeams();
+  const scoreMap = new Map();
+  teams.forEach((t, idx) => {
+    const sc = totalFor(t, "b3");
+    if (!scoreMap.has(sc)) scoreMap.set(sc, []);
+    scoreMap.get(sc).push(idx);
+  });
+
+  const sortedScores = Array.from(scoreMap.keys()).sort((a, b) => b - a);
+  let cursor = 1;
+  let groups = sortedScores.map(sc => {
+    const members = scoreMap.get(sc);
+    const g = {
+      rankStart: cursor,
+      rankEnd: cursor + members.length - 1,
+      score: sc,
+      members,
+      reason: `Shodný počet bodů (${sc} b.)`,
+      resolvedVia: null // { round: 1-based, diff, guess, unit }
+    };
+    cursor += members.length;
+    return g;
+  });
+
+  const roundSnapshots = [];
+
+  for (let r = 0; r < state.tiebreakerRounds.length; r++) {
+    const round = state.tiebreakerRounds[r];
+    const tiedBefore = groups
+      .filter(g => g.members.length > 1)
+      .map(g => ({
+        ...g,
+        members: [...g.members]
+      }));
+    roundSnapshots.push(tiedBefore);
+
+    const target = parseNumCs(round.target);
+    if (!round.revealed || target === null) continue;
+
+    const nextGroups = [];
+    for (const g of groups) {
+      if (g.members.length <= 1) {
+        nextGroups.push(g);
+        continue;
+      }
+      const allValid = g.members.every(ti => parseNumCs(round.guesses && round.guesses[ti]) !== null);
+      if (!allValid) {
+        nextGroups.push(g);
+        continue;
+      }
+
+      const diffMap = new Map();
+      for (const ti of g.members) {
+        const guess = parseNumCs(round.guesses[ti]);
+        const diff = Math.round(Math.abs(guess - target) * 10000) / 10000;
+        if (!diffMap.has(diff)) diffMap.set(diff, []);
+        diffMap.get(diff).push({ ti, guess, diff });
+      }
+      const sortedDiffs = Array.from(diffMap.keys()).sort((a, b) => a - b);
+      let subCursor = g.rankStart;
+      for (const diff of sortedDiffs) {
+        const bucket = diffMap.get(diff);
+        const mIdx = bucket.map(b => b.ti);
+        let reason = g.reason;
+        let resolvedVia = g.resolvedVia;
+        if (mIdx.length > 1) {
+          const allSameGuess = bucket.every(b => b.guess === bucket[0].guess);
+          const unitStr = round.unit ? ` ${round.unit}` : "";
+          reason = allSameGuess
+            ? `Shodný tip v ${r + 1}. kole (${fmtNumCs(bucket[0].guess)}${unitStr})`
+            : `Shodná odchylka v ${r + 1}. kole (±${fmtNumCs(diff)}${unitStr})`;
+        } else {
+          resolvedVia = {
+            round: r + 1,
+            diff,
+            guess: bucket[0].guess,
+            unit: round.unit || ""
+          };
+        }
+        nextGroups.push({
+          rankStart: subCursor,
+          rankEnd: subCursor + mIdx.length - 1,
+          score: g.score,
+          members: mIdx,
+          reason,
+          resolvedVia
+        });
+        subCursor += mIdx.length;
+      }
+    }
+    groups = nextGroups;
+  }
+
+  const unresolved = groups.filter(g => g.members.length > 1);
+  return { groups, roundSnapshots, unresolved };
+}
+
+function nextUnusedPresetId() {
+  const used = new Set(state.tiebreakerRounds.map(r => r.presetId));
+  for (const id of ["R1", "R2", "R3"]) {
+    if (!used.has(id)) return id;
+  }
+  return "custom";
+}
+
+function rankLabel(rankStart, rankEnd) {
+  return rankStart === rankEnd ? `${rankStart}.` : `${rankStart}.–${rankEnd}.`;
+}
+
+/* =====================================================================
+ * DYNAMICKÉ SESTAVENÍ SLIDŮ (buildSlides)
+ * ===================================================================== */
+function buildSlides() {
+  const s = [];
+  s.push({ type: "intro", label: "Úvod", theme: "b1", bgKey: "intro" });
+  s.push({ type: "setup", label: "Nastavení týmů", theme: "b1", bgKey: "intro" });
+  s.push({ type: "rules", label: "Pravidla a harmonogram", theme: "b1", bgKey: "intro" });
+
+  // BLOK 1
+  const b1Qs = selectedByBlock(1);
+  if (b1Qs.length > 0) {
+    s.push({ type: "block-intro", block: 1, count: b1Qs.length, title: "Historie, zakladatelé a expanze", label: "Blok 1 – Úvod", theme: "b1", bgKey: "block1" });
+    b1Qs.forEach((q, idx) => s.push({ type: "question", block: 1, q, qIdx: idx + 1, qTotal: b1Qs.length, label: `B1 Otázka ${idx + 1} (${q.id})`, theme: "b1", bgKey: "block1" }));
+    s.push({ type: "answers", block: 1, questions: b1Qs, label: "Blok 1 – Správné odpovědi", theme: "b1", bgKey: "block1" });
+    s.push({ type: "pause-img", key: "p1", caption: "Přestávka • Sčítáme body za 1. blok", label: "Tématická pauza 1", theme: "b1", bgKey: "block1" });
+    s.push({ type: "score", stage: "b1", title: "Zápis skóre — po 1. bloku", label: "Zápis – Blok 1", theme: "b1", bgKey: "block1" });
+    s.push({ type: "chart", stage: "b1", title: "Průběžné pořadí — po 1. bloku", label: "Graf – po 1. bloku", theme: "b1", bgKey: "block1" });
+  }
+
+  // PAUZA 1: Běhací hra
+  s.push({ type: "run-game", label: "Běhací hra – Časomíra", theme: "b1", bgKey: "pause1" });
+  s.push({ type: "score", stage: "run", title: "Zápis skóre — Běhací hra", label: "Zápis – Běhací hra", theme: "b1", bgKey: "pause1" });
+  s.push({ type: "chart", stage: "run", title: "Průběžné pořadí — po Běhací hře", label: "Graf – po Běhací hře", theme: "b1", bgKey: "pause1" });
+
+  // BLOK 2
+  const b2Qs = selectedByBlock(2);
+  if (b2Qs.length > 0) {
+    s.push({ type: "block-intro", block: 2, count: b2Qs.length, title: "Produkty, značky, složení a technologie", label: "Blok 2 – Úvod", theme: "b2", bgKey: "block2" });
+    b2Qs.forEach((q, idx) => s.push({ type: "question", block: 2, q, qIdx: idx + 1, qTotal: b2Qs.length, label: `B2 Otázka ${idx + 1} (${q.id})`, theme: "b2", bgKey: "block2" }));
+    s.push({ type: "answers", block: 2, questions: b2Qs, label: "Blok 2 – Správné odpovědi", theme: "b2", bgKey: "block2" });
+    s.push({ type: "pause-img", key: "p2", caption: "Přestávka • Sčítáme body za 2. blok", label: "Tématická pauza 2", theme: "b2", bgKey: "block2" });
+    s.push({ type: "score", stage: "b2", title: "Zápis skóre — po 2. bloku", label: "Zápis – Blok 2", theme: "b2", bgKey: "block2" });
+    s.push({ type: "chart", stage: "b2", title: "Průběžné pořadí — po 2. bloku", label: "Graf – po 2. bloku", theme: "b2", bgKey: "block2" });
+  }
+
+  // PAUZA 2: Video
+  s.push({ type: "video", label: "Video pauza", theme: "b2", bgKey: "pause2" });
+  s.push({ type: "score", stage: "vid", title: "Zápis skóre — Video bonus", label: "Zápis – Video bonus", theme: "b2", bgKey: "pause2" });
+  s.push({ type: "chart", stage: "vid", title: "Průběžné pořadí — před finálem", label: "Graf – před finálem", theme: "b2", bgKey: "pause2" });
+
+  // BLOK 3
+  const b3Qs = selectedByBlock(3);
+  if (b3Qs.length > 0) {
+    s.push({ type: "block-intro", block: 3, count: b3Qs.length, title: "Záludnosti, byznys a svět kolem Amway", label: "Blok 3 – Úvod", theme: "b3", bgKey: "block3" });
+    b3Qs.forEach((q, idx) => s.push({ type: "question", block: 3, q, qIdx: idx + 1, qTotal: b3Qs.length, label: `B3 Otázka ${idx + 1} (${q.id})`, theme: "b3", bgKey: "block3" }));
+    s.push({ type: "answers", block: 3, questions: b3Qs, label: "Blok 3 – Správné odpovědi", theme: "b3", bgKey: "block3" });
+    s.push({ type: "pause-img", key: "p3", caption: "Finálová přestávka • Sčítáme konečné výsledky", label: "Tématická pauza 3 – Finále", theme: "b3", bgKey: "block3" });
+    s.push({ type: "score", stage: "b3", title: "Finální zápis skóre — po 3. bloku", label: "Zápis – Finále", theme: "b3", bgKey: "block3" });
+  }
+
+  // VÍCEKOLOVÝ AUTOMATICKÝ ROZSTŘEL
+  for (let r = 0; r < state.tiebreakerRounds.length; r++) {
+    s.push({ type: "tie-q", roundIdx: r, label: `Rozstřel — ${r + 1}. kolo`, theme: "b3", bgKey: "block3" });
+    s.push({ type: "tie-entry", roundIdx: r, label: `Rozstřel — tipy (${r + 1}. kolo)`, theme: "b3", bgKey: "block3" });
+  }
+
+  // FINÁLE
+  s.push({ type: "finale", label: "Finální vyhlášení & graf", theme: "b3", bgKey: "intro" });
+  return s;
+}
+
+let SLIDES = buildSlides();
+let videoObjectUrl = null;
+let audioCtx = null;
+
+function rebuildSlidesPreserveCurrent() {
+  const prev = SLIDES[state.slideIndex];
+  const prevQId = prev && prev.type === "question" ? prev.q.id : null;
+  const prevType = prev ? prev.type : null;
+  const prevRound = prev && typeof prev.roundIdx === "number" ? prev.roundIdx : null;
+
+  SLIDES = buildSlides();
+  let newIdx = -1;
+  if (prevQId) {
+    newIdx = SLIDES.findIndex(sl => sl.type === "question" && sl.q.id === prevQId);
+  } else if (prevType === "tie-q" || prevType === "tie-entry") {
+    newIdx = SLIDES.findIndex(sl => sl.type === prevType && sl.roundIdx === prevRound);
+  } else if (prevType) {
+    newIdx = SLIDES.findIndex(sl => sl.type === prevType && (!prev.stage || sl.stage === prev.stage) && (!prev.block || sl.block === prev.block) && (!prev.key || sl.key === prev.key));
+  }
+  if (newIdx >= 0) state.slideIndex = newIdx;
+  if (state.slideIndex >= SLIDES.length) state.slideIndex = SLIDES.length - 1;
+}
+
+/* =====================================================================
+ * WEB AUDIO API (100% offline gong + tiché tikání posledních 5 s)
+ * ===================================================================== */
+function ensureAudio() {
+  if (!state.settings.soundEnabled) return null;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playTick(urgent = false) {
+  if (!state.settings.soundEnabled || !state.settings.soundTicks) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(urgent ? 880 : 660, now);
+  gain.gain.setValueAtTime(0.055, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.09);
+}
+
+function playGong() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [196, 293.66, 392, 493.88].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = i === 0 ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.992, now + 1.8);
+    gain.gain.setValueAtTime(i === 0 ? 0.16 : 0.055 / (i + 0.5), now);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.9);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 2.0);
+  });
+}
+
+/* =====================================================================
+ * ČASOMÍRA & STOPKY
+ * ===================================================================== */
+let tMode = "countdown";
+let tTotal = 30;
+let tVal = 30;
+let tLastSec = 30;
+let tRunning = false;
+let tLastTs = 0;
+let tRaf = null;
+let tGongFired = false;
+
+function formatMMSS(sec) {
+  const s = Math.max(0, tMode === "countdown" ? Math.ceil(sec) : Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+function getTimerColor(ratio, sec) {
+  if (tMode === "stopwatch") return "#2563EB";
+  if (sec <= 8 || ratio <= 0.25) return "#DC2626";
+  if (ratio <= 0.55) return "#D97706";
+  return "#16A34A";
+}
+
+function updateTimerUI() {
+  const cur = SLIDES[state.slideIndex];
+  const barWrap = document.getElementById("timer-bar-wrap");
+  const bar = document.getElementById("timer-bar");
+  const pill = document.getElementById("timer-pill");
+
+  const showQTimer = cur && cur.type === "question" && state.settings.qSeconds > 0;
+  barWrap.classList.toggle("visible", showQTimer);
+  pill.classList.toggle("hidden", !showQTimer);
+
+  if (showQTimer) {
+    const ratio = tTotal > 0 ? Math.max(0, tVal / tTotal) : 0;
+    const secCeil = Math.max(0, Math.ceil(tVal));
+    const col = getTimerColor(ratio, secCeil);
+    document.documentElement.style.setProperty("--timer-color", col);
+    bar.style.transform = `scaleX(${ratio})`;
+    pill.textContent = String(secCeil);
+    const urgent = tRunning && secCeil > 0 && secCeil <= 5;
+    pill.classList.toggle("urgent", urgent);
+    barWrap.classList.toggle("urgent", urgent);
+  } else {
+    barWrap.classList.remove("urgent");
+  }
+
+  const bigRun = document.getElementById("run-timer-big");
+  if (bigRun) {
+    bigRun.textContent = formatMMSS(tVal);
+    bigRun.style.color = tMode === "countdown"
+      ? getTimerColor(tTotal > 0 ? tVal / tTotal : 0, Math.ceil(tVal))
+      : "#2563EB";
+  }
+  const runToggle = document.getElementById("btn-run-toggle");
+  if (runToggle) {
+    runToggle.textContent = tRunning ? "Pozastavit [T]" : "Spustit [T]";
+  }
+}
+
+function stopTimer() {
+  tRunning = false;
+  if (tRaf) { cancelAnimationFrame(tRaf); tRaf = null; }
+  updateTimerUI();
+}
+
+function resetTimer(seconds, mode = "countdown") {
+  stopTimer();
+  tMode = mode;
+  tTotal = seconds;
+  tVal = mode === "countdown" ? seconds : 0;
+  tLastSec = Math.ceil(tVal);
+  tGongFired = false;
+  updateTimerUI();
+}
+
+function tickTimer(ts) {
+  if (!tRunning) return;
+  if (!tLastTs) tLastTs = ts;
+  const dt = (ts - tLastTs) / 1000;
+  tLastTs = ts;
+
+  if (tMode === "countdown") {
+    tVal = Math.max(0, tVal - dt);
+    const curSec = Math.ceil(tVal);
+    if (curSec < tLastSec) {
+      tLastSec = curSec;
+      if (curSec > 0 && curSec <= 5) {
+        playTick(curSec <= 2);
+      }
+      if (curSec === 0 && !tGongFired) {
+        tGongFired = true;
+        tRunning = false;
+        tRaf = null;
+        playGong();
+        updateTimerUI();
+        return;
+      }
+    }
+  } else {
+    tVal += dt;
+  }
+  updateTimerUI();
+  tRaf = requestAnimationFrame(tickTimer);
+}
+
+function toggleTimer() {
+  const cur = SLIDES[state.slideIndex];
+  if (!cur) return;
+  if (cur.type === "question" && state.settings.qSeconds <= 0) return;
+  if (cur.type !== "question" && cur.type !== "run-game") return;
+
+  if (tRunning) {
+    stopTimer();
+  } else {
+    if (tMode === "countdown" && tVal <= 0) {
+      tVal = tTotal;
+      tLastSec = Math.ceil(tVal);
+      tGongFired = false;
+    }
+    tRunning = true;
+    tLastTs = 0;
+    tRaf = requestAnimationFrame(tickTimer);
+    updateTimerUI();
+  }
+}
+
+/* =====================================================================
+ * VZHLED, POZADÍ A BARVY BLOKŮ
+ * ===================================================================== */
+function applyAppearance(theme, bgKey) {
+  const root = document.documentElement.style;
+  if (theme === "b2") {
+    root.setProperty("--accent", "var(--b2-primary)");
+    root.setProperty("--accent-soft", "var(--b2-accent)");
+  } else if (theme === "b3") {
+    root.setProperty("--accent", "var(--b3-primary)");
+    root.setProperty("--accent-soft", "var(--b3-dark)");
+  } else {
+    root.setProperty("--accent", "var(--b1-primary)");
+    root.setProperty("--accent-soft", "var(--b1-accent)");
+  }
+
+  root.setProperty("--font-scale", String(state.settings.fontScale / 100));
+  root.setProperty("--bg-overlay", String(state.settings.bgOverlay / 100));
+  document.body.setAttribute("data-bg-mode", state.settings.bgMode);
+
+  const layer = document.getElementById("theme-layer");
+  if (state.settings.bgMode === "thematic") {
+    layer.style.backgroundImage = BG_THEMES[bgKey] || BG_THEMES.intro;
+  } else if (state.settings.bgMode === "custom" && state.settings.customBgData) {
+    layer.style.backgroundImage = `url("${state.settings.customBgData}")`;
+  } else {
+    layer.style.backgroundImage = "none";
+  }
+
+  document.getElementById("btn-sound").textContent = state.settings.soundEnabled ? "Zvuk: zap [M]" : "Zvuk: vyp [M]";
+}
+
+/* =====================================================================
+ * ANIMOVANÝ SKLÁDANÝ GRAF
+ * ===================================================================== */
+function renderChartHtml(stage, animateId, tieHierarchy = null) {
+  const defs = [
+    { key: "b1", label: "Blok 1 (Historie)", color: "#1E3A5F" },
+    { key: "run", label: "Běhací hra", color: "#2563EB" },
+    { key: "b2", label: "Blok 2 (Produkty)", color: "#0F766E" },
+    { key: "vid", label: "Video bonus", color: "#7C3AED" },
+    { key: "b3", label: "Blok 3 (×2)", color: "#C89B3C" }
+  ];
+  const order = ["b1", "run", "b2", "vid", "b3"];
+  const maxIdx = order.indexOf(stage);
+  const activeDefs = defs.slice(0, maxIdx + 1);
+
+  let entries = [];
+  if (stage === "b3" && tieHierarchy) {
+    tieHierarchy.groups.forEach(g => {
+      g.members.forEach(ti => {
+        const team = state.teams[ti];
+        entries.push({
+          team,
+          total: totalFor(team, "b3"),
+          rankTxt: rankLabel(g.rankStart, g.rankEnd),
+          rankNum: g.rankStart,
+          tbNote: g.resolvedVia
+            ? `Rozstřel #${g.resolvedVia.round} · ±${fmtNumCs(g.resolvedVia.diff)}${g.resolvedVia.unit ? " " + g.resolvedVia.unit : ""}`
+            : (g.members.length > 1 ? "Shoda bodů" : "")
+        });
+      });
+    });
+  } else {
+    const raw = activeTeams()
+      .map(t => ({ team: t, total: totalFor(t, stage), tbNote: "" }))
+      .sort((a, b) => b.total - a.total || a.team.name.localeCompare(b.team.name, "cs"));
+    let i = 0;
+    while (i < raw.length) {
+      let j = i;
+      while (j + 1 < raw.length && raw[j + 1].total === raw[i].total) j++;
+      const lbl = rankLabel(i + 1, j + 1);
+      for (let k = i; k <= j; k++) {
+        entries.push({ ...raw[k], rankTxt: lbl, rankNum: i + 1 });
+      }
+      i = j + 1;
+    }
+  }
+
+  const maxPts = Math.max(1, ...entries.map(r => r.total));
+
+  const legend = activeDefs.length > 1
+    ? `<div class="chart-legend">${activeDefs.map(d =>
+        `<span class="leg-item"><span class="leg-swatch" style="background:${d.color};"></span>${d.label}</span>`
+      ).join("")}</div>`
+    : "";
+
+  const rows = entries.map(r => {
+    const rankClass = r.rankNum === 1 ? "r1" : (r.rankNum === 2 ? "r2" : (r.rankNum === 3 ? "r3" : ""));
+    const segs = activeDefs.map(d => {
+      const val = d.key === "b3" ? b3Points(r.team) : Number(r.team[d.key] || 0);
+      const pct = maxPts > 0 ? (val / maxPts) * 100 : 0;
+      const showLbl = pct >= 9 ? val : "";
+      return `<div class="ch-seg" data-target-w="${pct.toFixed(2)}%" style="background:${d.color};">${showLbl}</div>`;
+    }).join("");
+    const noteHtml = r.tbNote ? `<small>${escapeHtml(r.tbNote)}</small>` : "";
+    return `<div class="chart-row">
+      <div class="ch-rank ${rankClass}">${r.rankTxt}</div>
+      <div class="ch-name">${escapeHtml(r.team.name)}${noteHtml}</div>
+      <div class="ch-track">${segs}</div>
+      <div class="ch-total">${r.total} b.</div>
+    </div>`;
+  }).join("");
+
+  return `${legend}<div class="chart-list" id="${animateId}">${rows}</div>`;
+}
+
+function animateChartBars(containerId) {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.querySelectorAll(".ch-seg").forEach(seg => {
+        seg.style.width = seg.dataset.targetW || "0%";
+      });
+    });
+  });
+}
+
+/* =====================================================================
+ * KONFETY (OFFLINE CANVAS)
+ * ===================================================================== */
+let confettiRaf = null;
+function launchConfetti() {
+  const canvas = document.getElementById("confetti-canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ["#1E3A5F", "#C89B3C", "#0F766E", "#0284C7", "#B45309"];
+  const pieces = Array.from({ length: 140 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 240,
+    w: 7 + Math.random() * 6,
+    h: 5 + Math.random() * 5,
+    vx: (Math.random() - 0.5) * 3.5,
+    vy: 2.6 + Math.random() * 3.8,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.16,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frames = 0;
+  if (confettiRaf) cancelAnimationFrame(confettiRaf);
+  function draw() {
+    frames++;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    if (frames < 230) confettiRaf = requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  confettiRaf = requestAnimationFrame(draw);
+}
+
+/* =====================================================================
+ * HLAVNÍ RENDER SLIDU
+ * ===================================================================== */
+let podiumStep = 0;
+
+function renderSlide() {
+  if (state.slideIndex < 0) state.slideIndex = 0;
+  if (state.slideIndex >= SLIDES.length) state.slideIndex = SLIDES.length - 1;
+  const s = SLIDES[state.slideIndex];
+  const metaEl = document.getElementById("slide-meta");
+  const bodyEl = document.getElementById("slide-body");
+
+  applyAppearance(s.theme, s.bgKey);
+  document.getElementById("bar-pos").textContent = `${state.slideIndex + 1} / ${SLIDES.length}`;
+  document.getElementById("slide-progress-fill").style.width = `${((state.slideIndex + 1) / SLIDES.length) * 100}%`;
+
+  if (s.type !== "question" && s.type !== "run-game") {
+    stopTimer();
+  }
+
+  // 1. INTRO
+  if (s.type === "intro") {
+    metaEl.textContent = "SILVESTR 2026";
+    bodyEl.innerHTML = `
+      <div class="hero-kicker">Společenský kvíz</div>
+      <h1 class="hero-title">Silvestrovský kvíz:<br>Amway</h1>
+      <p class="hero-sub">Silvestr 2026 • 3 bloky • ${state.selectedIds.length} otázek • až 12 týmů</p>
+      <div class="btn-row">
+        <button class="btn accent" id="btn-start">Začít kvíz →</button>
+        <button class="btn ghost" id="btn-intro-cfg">Vybrat otázky a nastavení [N]</button>
+      </div>
+    `;
+    document.getElementById("btn-start").onclick = () => goSlide(state.slideIndex + 1);
+    document.getElementById("btn-intro-cfg").onclick = () => openSettings("tab-picker");
+  }
+
+  // 2. TEAM SETUP (2–12 týmů, rychlá tlačítka 6–9 + −/+)
+  else if (s.type === "setup") {
+    metaEl.textContent = "PŘÍPRAVA  /  NASTAVENÍ TÝMŮ";
+    const quickBtns = [6, 7, 8, 9].map(n =>
+      `<button class="count-chip ${state.teamCount === n ? "active" : ""}" data-tc="${n}">${n}</button>`
+    ).join("");
+    const teamInputs = activeTeams().map((t, i) => `
+      <div class="team-input-card">
+        <span>${i + 1}.</span>
+        <input type="text" data-tname="${i}" value="${escapeHtml(t.name)}" placeholder="Tým ${i + 1}">
+      </div>
+    `).join("");
+    bodyEl.innerHTML = `
+      <h2 class="slide-title">Počet a názvy týmů</h2>
+      <div class="team-count-row">
+        <span style="font-weight:700;color:var(--muted);margin-right:6px;">Počet týmů:</span>
+        <button class="count-chip" id="btn-tc-minus" title="Odebrat tým">−</button>
+        ${quickBtns}
+        <button class="count-chip" id="btn-tc-plus" title="Přidat tým">+</button>
+        <span style="font-family:var(--mono);font-weight:800;color:var(--accent);margin-left:8px;">(${state.teamCount})</span>
+      </div>
+      <div class="teams-setup-grid">${teamInputs}</div>
+      <div class="btn-row">
+        <button class="btn accent" id="btn-setup-next">Pokračovat k pravidlům →</button>
+      </div>
+    `;
+    document.getElementById("btn-tc-minus").onclick = () => {
+      if (state.teamCount > 2) { state.teamCount--; saveState(); renderSlide(); }
+    };
+    document.getElementById("btn-tc-plus").onclick = () => {
+      if (state.teamCount < 12) { state.teamCount++; saveState(); renderSlide(); }
+    };
+    bodyEl.querySelectorAll("[data-tc]").forEach(btn => {
+      btn.onclick = () => { state.teamCount = Number(btn.dataset.tc); saveState(); renderSlide(); };
+    });
+    bodyEl.querySelectorAll("[data-tname]").forEach(inp => {
+      inp.oninput = () => { state.teams[Number(inp.dataset.tname)].name = inp.value; saveState(); };
+    });
+    document.getElementById("btn-setup-next").onclick = () => goSlide(state.slideIndex + 1);
+  }
+
+  // 3. RULES & SCHEDULE (dynamické počty otázek a bodů)
+  else if (s.type === "rules") {
+    metaEl.textContent = "PRAVIDLA A HARMONOGRAM";
+    const c1 = selectedByBlock(1).length;
+    const c2 = selectedByBlock(2).length;
+    const c3 = selectedByBlock(3).length;
+    bodyEl.innerHTML = `
+      <h2 class="slide-title">Jak se dnes hraje</h2>
+      <p style="font-size:clamp(1.02rem,1.35vw,1.25rem);color:var(--muted);margin-bottom:8px;">
+        Odpovědi píšete na papírové archy. Žádné mobily. Po každém bloku následuje přehled odpovědí, přestávka a průběžný graf.
+      </p>
+      <div class="schedule-grid">
+        <div class="sched-card" style="border-top-color:#1E3A5F;">
+          <div class="sc-tag">Blok 1</div>
+          <h3>Historie a expanze</h3>
+          <p>${c1} otázek × 1 bod<br><strong>Max. ${c1} b.</strong></p>
+        </div>
+        <div class="sched-card" style="border-top-color:#2563EB;">
+          <div class="sc-tag">Pauza 1</div>
+          <h3>Běhací hra</h3>
+          <p>Poznej vitamín podle tabletky<br><strong>Max. 8 b.</strong></p>
+        </div>
+        <div class="sched-card" style="border-top-color:#0F766E;">
+          <div class="sc-tag">Blok 2</div>
+          <h3>Produkty a technologie</h3>
+          <p>${c2} otázek × 1 bod<br><strong>Max. ${c2} b.</strong></p>
+        </div>
+        <div class="sched-card" style="border-top-color:#7C3AED;">
+          <div class="sc-tag">Pauza 2</div>
+          <h3>Video + bonus</h3>
+          <p>Krátké video a bonusová otázka<br><strong>0–2 b.</strong></p>
+        </div>
+        <div class="sched-card" style="border-top-color:#B45309;">
+          <div class="sc-tag">Blok 3 • Finále</div>
+          <h3>Byznys a záludnosti</h3>
+          <p>${c3} otázek × 2 body<br><strong>Max. ${c3 * 2} b.</strong></p>
+        </div>
+        <div class="sched-card" style="border-top-color:#0F172A;">
+          <div class="sc-tag">Při shodě</div>
+          <h3>Automatický rozstřel</h3>
+          <p>Vícekolový rozstřel pro všechny shodné týmy<br><strong>Rozhodne nejbližší tip</strong></p>
+        </div>
+      </div>
+    `;
+  }
+
+  // BLOCK INTRO
+  else if (s.type === "block-intro") {
+    metaEl.textContent = `BLOK 0${s.block} / 03`;
+    const ptsTxt = s.block === 3
+      ? `Dvojnásobné body! 2 body za správnou odpověď • max. ${s.count * 2} b.`
+      : `1 bod za správnou odpověď • max. ${s.count} b.`;
+    const timeTxt = state.settings.qSeconds > 0 ? `${state.settings.qSeconds} s na otázku` : "bez časomíry";
+    bodyEl.innerHTML = `
+      <div class="block-kicker">BLOK 0${s.block}</div>
+      <h1 class="block-title">${escapeHtml(s.title)}</h1>
+      <p class="block-sub">${s.count} otázek • ${ptsTxt} • ${timeTxt}</p>
+    `;
+  }
+
+  // QUESTION (100% statická karta, žádný onclick/hover!)
+  else if (s.type === "question") {
+    const q = s.q;
+    const ptsLabel = s.block === 3 ? "2 BODY" : "1 BOD";
+    metaEl.textContent = `BLOK ${s.block}  /  OTÁZKA ${s.qIdx} Z ${s.qTotal}  •  ${ptsLabel}`;
+    const qLen = q.q.length;
+    const qCls = qLen > 130 ? "len-long" : (qLen > 84 ? "len-med" : "");
+    const codeTag = state.settings.showCodes ? ` <span class="q-code-tag">[${escapeHtml(q.id)}]</span>` : "";
+    const optsHtml = q.opts.map((opt, idx) => {
+      const oCls = opt.length > 44 ? "opt-long" : "";
+      return `<div class="opt-card">
+        <span class="opt-letter">${LETTERS[idx]}</span>
+        <span class="opt-text ${oCls}">${escapeHtml(opt)}</span>
+      </div>`;
+    }).join("");
+    bodyEl.innerHTML = `
+      <div class="q-container">
+        <div class="q-text ${qCls}">${escapeHtml(q.q)}${codeTag}</div>
+        <div class="opts-grid">${optsHtml}</div>
+      </div>
+    `;
+    resetTimer(state.settings.qSeconds, "countdown");
+    if (state.settings.autoStart && state.settings.qSeconds > 0) {
+      toggleTimer();
+    }
+  }
+
+  // ANSWER KEY (2-column overview)
+  else if (s.type === "answers") {
+    metaEl.textContent = `BLOK ${s.block}  /  SPRÁVNÉ ODPOVĚDI`;
+    const items = s.questions.map((q, i) => `
+      <div class="ans-row">
+        <div class="ans-num">${i + 1}.</div>
+        <div>
+          <div class="ans-q">${escapeHtml(q.q)}</div>
+          <div class="ans-val">${LETTERS[q.c]}) ${escapeHtml(q.opts[q.c])}</div>
+        </div>
+      </div>
+    `).join("");
+    bodyEl.innerHTML = `
+      <h2 class="slide-title">Přehled správných odpovědí — Blok ${s.block}</h2>
+      <div class="answers-grid">${items}</div>
+    `;
+  }
+
+  // THEMATIC FREEZE PAUSE SLIDE
+  else if (s.type === "pause-img") {
+    metaEl.textContent = "PŘESTÁVKA  /  ZAMRAZOVACÍ SLIDE";
+    const customImg = state.pauseImages[s.key];
+    const visual = customImg
+      ? `<img src="${customImg}" alt="${escapeHtml(s.caption)}">`
+      : PAUSE_SVGS[s.key];
+
+    bodyEl.innerHTML = `
+      <div class="pause-frame" id="pause-frame">
+        ${visual}
+        <div class="pause-caption">${escapeHtml(s.caption)}</div>
+        <div class="pause-upload-tools">
+          <label class="pause-tool-btn">
+            Nahrát vlastní obrázek
+            <input type="file" id="inp-pause-img" accept="image/*" style="display:none;">
+          </label>
+          ${customImg ? `<button class="pause-tool-btn light" id="btn-reset-pause-img">Výchozí ilustrace</button>` : ""}
+        </div>
+      </div>
+    `;
+    const frame = document.getElementById("pause-frame");
+    const fileInp = document.getElementById("inp-pause-img");
+    function handleImgFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.pauseImages[s.key] = reader.result; saveState(); renderSlide(); };
+      reader.readAsDataURL(file);
+    }
+    fileInp.onchange = () => handleImgFile(fileInp.files && fileInp.files[0]);
+    frame.ondragover = e => { e.preventDefault(); frame.classList.add("dragover"); };
+    frame.ondragleave = () => frame.classList.remove("dragover");
+    frame.ondrop = e => {
+      e.preventDefault();
+      frame.classList.remove("dragover");
+      handleImgFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+    };
+    const resetBtn = document.getElementById("btn-reset-pause-img");
+    if (resetBtn) {
+      resetBtn.onclick = () => { state.pauseImages[s.key] = null; saveState(); renderSlide(); };
+    }
+  }
+
+  // SCORE ENTRY TABLES (bez ztráty fokusu při zadávání, bez starého Rozstřel km sloupce!)
+  else if (s.type === "score") {
+    metaEl.textContent = "ZÁPIS SKÓRE";
+    const teams = activeTeams();
+    const max1 = selectedByBlock(1).length;
+    const max2 = selectedByBlock(2).length;
+    const max3Count = selectedByBlock(3).length;
+    const max3Input = state.settings.b3Double ? max3Count : max3Count * 2;
+    let thead = "";
+    let tbody = "";
+    let hint = "Tip: Klávesou Tab rychle přeskakujete mezi řádky. Vše se ukládá automaticky.";
+
+    if (s.stage === "b1") {
+      thead = `<tr><th>Tým</th><th class="num">Blok 1 (0–${max1} b.)</th><th style="text-align:right;">Celkem</th></tr>`;
+      tbody = teams.map((t, i) => `<tr>
+        <td class="team-name">${escapeHtml(t.name)}</td>
+        <td class="num"><input type="number" min="0" max="${max1}" data-ti="${i}" data-f="b1" value="${t.b1}"></td>
+        <td class="total-cell" data-tot="${i}">${totalFor(t, "b1")}</td>
+      </tr>`).join("");
+    } else if (s.stage === "run") {
+      thead = `<tr><th>Tým</th><th class="num">Blok 1</th><th class="num">Běhací hra (0–8 b.)</th><th class="num">Čas (např. 1:34)</th><th style="text-align:right;">Celkem</th></tr>`;
+      tbody = teams.map((t, i) => `<tr>
+        <td class="team-name">${escapeHtml(t.name)}</td>
+        <td class="num" style="color:var(--muted);font-family:var(--mono);">${t.b1}</td>
+        <td class="num"><input type="number" min="0" max="8" data-ti="${i}" data-f="run" value="${t.run}"></td>
+        <td class="num"><input type="text" class="bonus-note" data-ti="${i}" data-f="runTime" value="${escapeHtml(t.runTime)}" placeholder="–:––"></td>
+        <td class="total-cell" data-tot="${i}">${totalFor(t, "run")}</td>
+      </tr>`).join("");
+    } else if (s.stage === "b2") {
+      thead = `<tr><th>Tým</th><th class="num">Blok 1</th><th class="num">Běhací hra</th><th class="num">Blok 2 (0–${max2} b.)</th><th style="text-align:right;">Celkem</th></tr>`;
+      tbody = teams.map((t, i) => `<tr>
+        <td class="team-name">${escapeHtml(t.name)}</td>
+        <td class="num" style="color:var(--muted);font-family:var(--mono);">${t.b1}</td>
+        <td class="num" style="color:var(--muted);font-family:var(--mono);">${t.run}</td>
+        <td class="num"><input type="number" min="0" max="${max2}" data-ti="${i}" data-f="b2" value="${t.b2}"></td>
+        <td class="total-cell" data-tot="${i}">${totalFor(t, "b2")}</td>
+      </tr>`).join("");
+    } else if (s.stage === "vid") {
+      thead = `<tr><th>Tým</th><th class="num">Dosud</th><th class="num">Video bonus (0–2 b.)</th><th style="text-align:right;">Celkem</th></tr>`;
+      tbody = teams.map((t, i) => `<tr>
+        <td class="team-name">${escapeHtml(t.name)}</td>
+        <td class="num" style="color:var(--muted);font-family:var(--mono);">${totalFor(t, "b2")}</td>
+        <td class="num"><input type="number" min="0" max="2" data-ti="${i}" data-f="vid" value="${t.vid}"></td>
+        <td class="total-cell" data-tot="${i}">${totalFor(t, "vid")}</td>
+      </tr>`).join("");
+    } else if (s.stage === "b3") {
+      const b3ColLbl = state.settings.b3Double
+        ? `Blok 3 (správně ×2, 0–${max3Input})`
+        : `Blok 3 (body ×2, 0–${max3Input})`;
+      hint = state.settings.b3Double
+        ? "Režim automatického násobení: zapište počet správných odpovědí za Blok 3 — systém je automaticky vynásobí ×2. Případné shody bodů se automaticky zobrazí na dalším slidu (Rozstřel)."
+        : "Zapište už násobené body za Blok 3 (2 b. za správnou otázku). Případné shody bodů se automaticky zobrazí na dalším slidu (Rozstřel).";
+      thead = `<tr><th>Tým</th><th class="num">B1</th><th class="num">Běh</th><th class="num">B2</th><th class="num">Video</th><th class="num">${b3ColLbl}</th><th style="text-align:right;">Celkem</th></tr>`;
+      tbody = teams.map((t, i) => `<tr>
+        <td class="team-name">${escapeHtml(t.name)}</td>
+        <td class="num"><input type="number" style="width:66px;" min="0" max="${max1}" data-ti="${i}" data-f="b1" value="${t.b1}"></td>
+        <td class="num"><input type="number" style="width:66px;" min="0" max="8" data-ti="${i}" data-f="run" value="${t.run}"></td>
+        <td class="num"><input type="number" style="width:66px;" min="0" max="${max2}" data-ti="${i}" data-f="b2" value="${t.b2}"></td>
+        <td class="num"><input type="number" style="width:66px;" min="0" max="2" data-ti="${i}" data-f="vid" value="${t.vid}"></td>
+        <td class="num"><input type="number" style="width:82px;border-color:var(--b3-primary);" min="0" max="${max3Input}" data-ti="${i}" data-f="b3" value="${t.b3}"></td>
+        <td class="total-cell" data-tot="${i}">${totalFor(t, "b3")}</td>
+      </tr>`).join("");
+    }
+
+    const bonusEditor = s.stage === "vid"
+      ? `<div style="margin-bottom:10px;"><input type="text" id="inp-vid-q" value="${escapeHtml(state.videoBonusQuestion)}" style="width:100%;max-width:740px;padding:9px 14px;border:1.5px solid var(--border-strong);border-radius:10px;font-size:1.02rem;font-weight:600;color:var(--fg);"></div>`
+      : "";
+
+    bodyEl.innerHTML = `
+      <h2 class="slide-title">${escapeHtml(s.title)}</h2>
+      ${bonusEditor}
+      <div class="score-table-wrap">
+        <table class="score-tbl"><thead>${thead}</thead><tbody>${tbody}</tbody></table>
+      </div>
+      <p class="table-hint">${hint}</p>
+    `;
+
+    const vq = document.getElementById("inp-vid-q");
+    if (vq) vq.oninput = () => { state.videoBonusQuestion = vq.value; saveState(); };
+    bodyEl.querySelectorAll("input[data-ti]").forEach(inp => {
+      inp.oninput = () => {
+        const ti = Number(inp.dataset.ti);
+        const f = inp.dataset.f;
+        state.teams[ti][f] = f === "runTime" ? inp.value : Number(inp.value || 0);
+        saveState();
+        const totEl = bodyEl.querySelector(`[data-tot="${ti}"]`);
+        if (totEl) totEl.textContent = String(totalFor(state.teams[ti], s.stage));
+      };
+    });
+  }
+
+  // ANIMATED BAR CHART
+  else if (s.type === "chart") {
+    metaEl.textContent = "PRŮBĚŽNÉ POŘADÍ";
+    bodyEl.innerHTML = `
+      <h2 class="slide-title">${escapeHtml(s.title)}</h2>
+      ${renderChartHtml(s.stage, "chart-active")}
+    `;
+    animateChartBars("chart-active");
+  }
+
+  // PAUSE 1: RUNNING GAME
+  else if (s.type === "run-game") {
+    metaEl.textContent = "PAUZA 1  /  BĚHACÍ HRA";
+    const defRun = state.settings.runSeconds;
+    bodyEl.innerHTML = `
+      <div class="block-kicker">MEZISOUTĚŽ • MAX. 8 BODŮ</div>
+      <h1 class="block-title" style="font-size:clamp(2rem,4vw,3.8rem);margin-bottom:6px;max-width:22ch;">Poznej vitamín podle tabletky</h1>
+      <div class="run-timer-big" id="run-timer-big">${formatMMSS(defRun)}</div>
+      <ul class="run-rules">
+        <li>1 běžec najednou</li>
+        <li>Žádné focení mobilem ani ochutnávání</li>
+        <li>Vystřídat se musí všichni</li>
+        <li>8 kelímků</li>
+      </ul>
+      <div class="btn-row">
+        <button class="btn accent" id="btn-run-toggle">Spustit [T]</button>
+        <button class="btn ghost" id="btn-run-90">1:30</button>
+        <button class="btn ghost" id="btn-run-120">2:00</button>
+        <button class="btn ghost" id="btn-run-180">3:00</button>
+        <button class="btn ghost" id="btn-run-sw">Stopky (nahoru)</button>
+        <button class="btn ghost" id="btn-run-reset">Reset [R]</button>
+      </div>
+    `;
+    resetTimer(defRun, "countdown");
+    document.getElementById("btn-run-toggle").onclick = toggleTimer;
+    document.getElementById("btn-run-90").onclick = () => resetTimer(90, "countdown");
+    document.getElementById("btn-run-120").onclick = () => resetTimer(120, "countdown");
+    document.getElementById("btn-run-180").onclick = () => resetTimer(180, "countdown");
+    document.getElementById("btn-run-sw").onclick = () => resetTimer(0, "stopwatch");
+    document.getElementById("btn-run-reset").onclick = () => resetTimer(defRun, "countdown");
+  }
+
+  // PAUSE 2: VIDEO
+  else if (s.type === "video") {
+    metaEl.textContent = "PAUZA 2  /  VIDEO";
+    const vidContent = videoObjectUrl
+      ? `<video controls playsinline src="${videoObjectUrl}"></video>`
+      : `<p style="color:var(--muted);font-size:1.05rem;max-width:44ch;text-align:center;padding:0 20px;">
+          Vyberte lokální video soubor (MP4 / WebM) z počítače — přehraje se 100% offline bez reklam.
+         </p>
+         <label class="btn accent" style="cursor:pointer;">Načíst video soubor
+           <input type="file" id="inp-vid-file" accept="video/*" style="display:none;">
+         </label>`;
+    bodyEl.innerHTML = `
+      <h2 class="slide-title">Krátké video</h2>
+      <div class="video-box">${vidContent}</div>
+      <div class="btn-row" style="justify-content:space-between;">
+        <span style="color:var(--muted);font-weight:600;">Po videu následuje krátká bonusová otázka (0–2 b.).</span>
+        ${videoObjectUrl ? `<label class="btn ghost" style="cursor:pointer;">Změnit video<input type="file" id="inp-vid-file" accept="video/*" style="display:none;"></label>` : ""}
+      </div>
+    `;
+    const vf = document.getElementById("inp-vid-file");
+    if (vf) {
+      vf.onchange = () => {
+        const f = vf.files && vf.files[0];
+        if (!f) return;
+        if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+        videoObjectUrl = URL.createObjectURL(f);
+        renderSlide();
+      };
+    }
+  }
+
+  // AUTOMATICKÝ ROZSTŘEL — SLIDE A: OTÁZKA A ÚČASTNÍCI
+  else if (s.type === "tie-q") {
+    const r = s.roundIdx;
+    const round = state.tiebreakerRounds[r];
+    metaEl.textContent = `ROZSTŘEL  /  ${r + 1}. KOLO`;
+    const hierarchy = computeTieHierarchy();
+    const tiedGroups = hierarchy.roundSnapshots[r] || [];
+
+    if (tiedGroups.length === 0) {
+      const msg = r === 0
+        ? "Žádná shoda bodů — rozstřel není potřeba!"
+        : "Žádná shoda bodů — všechny shody jsou vyřešeny!";
+      bodyEl.innerHTML = `
+        <div class="block-kicker">ROZSTŘEL — ${r + 1}. KOLO</div>
+        <h2 class="slide-title" style="max-width:24ch;">${msg}</h2>
+        <div class="btn-row" style="margin-top:18px;">
+          <button class="btn success" id="btn-tie-go-finale">Pokračovat na finální vyhlášení →</button>
+        </div>
+      `;
+      document.getElementById("btn-tie-go-finale").onclick = () => {
+        const fi = SLIDES.findIndex(sl => sl.type === "finale");
+        if (fi >= 0) goSlide(fi);
+      };
+      saveState();
+      return;
+    }
+
+    const groupsHtml = tiedGroups.map(g => {
+      const rTxt = rankLabel(g.rankStart, g.rankEnd);
+      const chips = g.members.map(ti => `<span class="tie-chip">${escapeHtml(state.teams[ti].name)}</span>`).join("");
+      return `<div class="tie-group-card">
+        <div class="tie-group-title">O ${rTxt} místo (${g.score} b.)</div>
+        <div class="tie-group-reason">${escapeHtml(g.reason)}</div>
+        <div class="tie-chips">${chips}</div>
+      </div>`;
+    }).join("");
+
+    const presetBtns = ["R1", "R2", "R3", "custom"].map(pid => {
+      const lbl = pid === "custom" ? "Vlastní" : pid;
+      return `<button class="btn sm ${round.presetId === pid ? "accent" : "ghost"}" data-tpreset="${pid}">${lbl}</button>`;
+    }).join("");
+
+    const customEditor = round.presetId === "custom"
+      ? `<div class="tie-custom-grid">
+          <input type="text" id="tie-c-q" value="${escapeHtml(round.q)}" placeholder="Text vlastní tipovací otázky">
+          <input type="text" id="tie-c-target" value="${escapeHtml(round.target)}" placeholder="Cílové číslo (skryto)" inputmode="decimal">
+          <input type="text" id="tie-c-unit" value="${escapeHtml(round.unit)}" placeholder="Jednotka">
+        </div>`
+      : `<div class="tie-q-display" id="tie-q-display">${escapeHtml(round.q)}</div>`;
+
+    bodyEl.innerHTML = `
+      <div class="tie-scroll">
+        <div>
+          <h2 class="slide-title" style="margin-bottom:6px;">Rozstřel — ${r + 1}. kolo</h2>
+          <p style="color:var(--muted);font-weight:600;">Týmy účastnící se tohoto kola:</p>
+        </div>
+        <div class="tie-groups-grid">${groupsHtml}</div>
+        <div class="tie-q-box">
+          <div class="tie-preset-row">
+            <span style="font-size:0.84rem;font-weight:700;color:var(--muted);margin-right:4px;">Tipovací otázka:</span>
+            ${presetBtns}
+          </div>
+          ${customEditor}
+          <p style="margin-top:12px;color:var(--muted);font-size:0.95rem;font-style:italic;">
+            Týmy výše napíší svůj číselný tip na papír a ukážou ho. (Správné číslo je na tomto slidu skryto.)
+          </p>
+        </div>
+        <div class="btn-row">
+          <button class="btn warn" id="btn-tie-to-entry">Zapsat tipy na dalším slidu →</button>
+        </div>
+      </div>
+    `;
+
+    bodyEl.querySelectorAll("[data-tpreset]").forEach(btn => {
+      btn.onclick = () => {
+        const pid = btn.dataset.tpreset;
+        round.presetId = pid;
+        if (TIEBREAKER_PRESETS[pid]) {
+          round.q = TIEBREAKER_PRESETS[pid].q;
+          round.target = TIEBREAKER_PRESETS[pid].target;
+          round.unit = TIEBREAKER_PRESETS[pid].unit;
+        }
+        round.revealed = false;
+        saveState();
+        renderSlide();
+      };
+    });
+    const cq = document.getElementById("tie-c-q");
+    const ct = document.getElementById("tie-c-target");
+    const cu = document.getElementById("tie-c-unit");
+    if (cq) cq.oninput = () => { round.q = cq.value; saveState(); };
+    if (ct) ct.oninput = () => { round.target = ct.value; saveState(); };
+    if (cu) cu.oninput = () => { round.unit = cu.value; saveState(); };
+
+    document.getElementById("btn-tie-to-entry").onclick = () => goSlide(state.slideIndex + 1);
+  }
+
+  // AUTOMATICKÝ ROZSTŘEL — SLIDE B: ZÁPIS TIPŮ & VYHODNOCENÍ
+  else if (s.type === "tie-entry") {
+    const r = s.roundIdx;
+    const round = state.tiebreakerRounds[r];
+    metaEl.textContent = `ROZSTŘEL  /  ZÁPIS TIPŮ (${r + 1}. KOLO)`;
+    const hierarchy = computeTieHierarchy();
+    const tiedGroups = hierarchy.roundSnapshots[r] || [];
+
+    if (tiedGroups.length === 0) {
+      bodyEl.innerHTML = `
+        <div class="block-kicker">ROZSTŘEL — ZÁPIS TIPŮ (${r + 1}. KOLO)</div>
+        <h2 class="slide-title" style="max-width:24ch;">Všechny shody jsou vyřešeny!</h2>
+        <div class="btn-row" style="margin-top:18px;">
+          <button class="btn success" id="btn-tie-go-finale">Pokračovat na finální vyhlášení →</button>
+          <button class="btn ghost" id="btn-tie-clean">Odebrat zbytečná kola rozstřelu</button>
+        </div>
+      `;
+      document.getElementById("btn-tie-go-finale").onclick = () => {
+        const fi = SLIDES.findIndex(sl => sl.type === "finale");
+        if (fi >= 0) goSlide(fi);
+      };
+      document.getElementById("btn-tie-clean").onclick = () => {
+        cleanupEmptyTieRounds();
+      };
+      saveState();
+      return;
+    }
+
+    const targetNum = parseNumCs(round.target);
+    const unitStr = round.unit ? ` ${round.unit}` : "";
+
+    // Vytvoří tabulku pro každou shodnou skupinu
+    const tablesHtml = tiedGroups.map(g => {
+      const rTxt = rankLabel(g.rankStart, g.rankEnd);
+      const validEntries = g.members.map(ti => ({
+        ti,
+        gNum: parseNumCs(round.guesses && round.guesses[ti])
+      }));
+      const allValid = validEntries.every(e => e.gNum !== null);
+
+      let diffMap = new Map();
+      let rankInfoByTeam = new Map();
+      if (round.revealed && targetNum !== null && allValid) {
+        validEntries.forEach(e => {
+          const diff = Math.round(Math.abs(e.gNum - targetNum) * 10000) / 10000;
+          if (!diffMap.has(diff)) diffMap.set(diff, []);
+          diffMap.get(diff).push(e.ti);
+        });
+        const sortedDiffs = Array.from(diffMap.keys()).sort((a, b) => a - b);
+        let curR = g.rankStart;
+        sortedDiffs.forEach(diff => {
+          const bucket = diffMap.get(diff);
+          const endR = curR + bucket.length - 1;
+          bucket.forEach(ti => {
+            rankInfoByTeam.set(ti, { diff, start: curR, end: endR, tied: bucket.length > 1 });
+          });
+          curR += bucket.length;
+        });
+      }
+
+      const rows = g.members.map(ti => {
+        const rawGuess = (round.guesses && round.guesses[ti] !== undefined) ? round.guesses[ti] : "";
+        let diffTxt = "—";
+        let statusHtml = `<span class="status-pill wait">Čeká na vyhodnocení</span>`;
+        if (round.revealed && targetNum !== null) {
+          const info = rankInfoByTeam.get(ti);
+          if (info) {
+            diffTxt = `±${fmtNumCs(info.diff)}${unitStr}`;
+            statusHtml = info.tied
+              ? `<span class="status-pill tie">SHODA → další rozstřel</span>`
+              : `<span class="status-pill win">Postupuje → ${info.start}. místo</span>`;
+          } else {
+            statusHtml = `<span class="status-pill wait">Doplňte všechny tipy</span>`;
+          }
+        }
+        return `<tr>
+          <td class="team-name">${escapeHtml(state.teams[ti].name)}</td>
+          <td class="num"><input type="text" class="bonus-note" inputmode="decimal" data-tie-ti="${ti}" value="${escapeHtml(rawGuess)}" placeholder="číslo"></td>
+          <td class="num" style="font-family:var(--mono);font-weight:700;">${diffTxt}</td>
+          <td style="text-align:right;">${statusHtml}</td>
+        </tr>`;
+      }).join("");
+
+      return `<div class="score-table-wrap" style="max-height:none;">
+        <div style="padding:10px 14px;background:#F8FAFC;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong>O ${rTxt} místo (${g.score} b.)</strong>
+          <span style="font-size:0.84rem;color:#92400E;">${escapeHtml(g.reason)}</span>
+        </div>
+        <table class="score-tbl">
+          <thead><tr><th>Tým</th><th class="num">Tip z papíru</th><th class="num">Odchylka od cíle</th><th style="text-align:right;">Výsledek / Pořadí</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    }).join("");
+
+    // Cíl kola (skrytý do vyhodnocení)
+    const targetBadge = round.revealed
+      ? `<span class="tie-target-badge">Cíl: ${targetNum !== null ? fmtNumCs(targetNum) + escapeHtml(unitStr) : "neplatné číslo"}</span>`
+      : `<span class="status-pill wait" style="font-size:0.9rem;padding:8px 14px;">Správné číslo zatím skryto</span>`;
+
+    // Banner po vyhodnocení
+    let resultBanner = "";
+    if (round.revealed) {
+      const stillUnresolved = hierarchy.unresolved;
+      if (stillUnresolved.length > 0) {
+        const desc = stillUnresolved.map(g =>
+          `<strong>${rankLabel(g.rankStart, g.rankEnd)} místo</strong> (${g.members.map(ti => escapeHtml(state.teams[ti].name)).join(", ")} — ${escapeHtml(g.reason)})`
+        ).join(" · ");
+        resultBanner = `<div class="tie-banner warn">
+          <div>
+            <strong>Je potřeba další rozstřel!</strong><br>
+            ${desc}
+          </div>
+          <button class="btn warn" id="btn-next-tie-round">Spustit Rozstřel — ${r + 2}. kolo →</button>
+        </div>`;
+      } else {
+        resultBanner = `<div class="tie-banner ok">
+          <div><strong>Všechny shody vyřešeny!</strong> Můžete přejít na finální vyhlášení.</div>
+          <button class="btn success" id="btn-tie-go-finale">Pokračovat na finální vyhlášení →</button>
+        </div>`;
+      }
+    }
+
+    bodyEl.innerHTML = `
+      <div class="tie-scroll">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <h2 class="slide-title" style="margin:0;">Rozstřel — zápis tipů (${r + 1}. kolo)</h2>
+          ${targetBadge}
+        </div>
+        <div class="btn-row">
+          <button class="btn accent" id="btn-tie-eval">${round.revealed ? "Znovu skrýt správné číslo" : "Vyhodnotit &amp; odhalit správné číslo"}</button>
+          <button class="btn ghost sm" id="btn-tie-reset-round">Resetovat tipy tohoto kola</button>
+          <button class="btn ghost sm" id="btn-tie-reset-all">Resetovat všechny rozstřely</button>
+        </div>
+        ${resultBanner}
+        ${tablesHtml}
+      </div>
+    `;
+
+    // Zápis tipů bez ztráty fokusu
+    bodyEl.querySelectorAll("input[data-tie-ti]").forEach(inp => {
+      inp.oninput = () => {
+        const ti = Number(inp.dataset.tieTi);
+        if (!round.guesses) round.guesses = {};
+        round.guesses[ti] = inp.value;
+        saveState();
+      };
+    });
+
+    document.getElementById("btn-tie-eval").onclick = () => {
+      round.revealed = !round.revealed;
+      if (round.revealed) {
+        const h = computeTieHierarchy();
+        if (h.unresolved.length > 0 && !state.tiebreakerRounds[r + 1]) {
+          state.tiebreakerRounds.push(makeTieRound(nextUnusedPresetId()));
+          rebuildSlidesPreserveCurrent();
+        }
+      }
+      saveState();
+      renderSlide();
+    };
+
+    document.getElementById("btn-tie-reset-round").onclick = () => {
+      round.guesses = {};
+      round.revealed = false;
+      saveState();
+      renderSlide();
+    };
+
+    document.getElementById("btn-tie-reset-all").onclick = () => {
+      state.tiebreakerRounds = [makeTieRound("R1")];
+      rebuildSlidesPreserveCurrent();
+      saveState();
+      const firstTie = SLIDES.findIndex(sl => sl.type === "tie-q" && sl.roundIdx === 0);
+      goSlide(firstTie >= 0 ? firstTie : state.slideIndex);
+    };
+
+    const nextBtn = document.getElementById("btn-next-tie-round");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        if (!state.tiebreakerRounds[r + 1]) {
+          state.tiebreakerRounds.push(makeTieRound(nextUnusedPresetId()));
+        }
+        rebuildSlidesPreserveCurrent();
+        saveState();
+        const nextIdx = SLIDES.findIndex(sl => sl.type === "tie-q" && sl.roundIdx === r + 1);
+        goSlide(nextIdx >= 0 ? nextIdx : state.slideIndex + 1);
+      };
+    }
+
+    const finBtn = document.getElementById("btn-tie-go-finale");
+    if (finBtn) {
+      finBtn.onclick = () => {
+        const fi = SLIDES.findIndex(sl => sl.type === "finale");
+        if (fi >= 0) goSlide(fi);
+      };
+    }
+  }
+
+  // FINÁLE & PODIUM
+  else if (s.type === "finale") {
+    metaEl.textContent = "FINÁLE  /  KONEČNÉ VÝSLEDKY";
+    podiumStep = 0;
+    const h = computeTieHierarchy();
+    const ordered = [];
+    h.groups.forEach(g => {
+      g.members.forEach(ti => {
+        ordered.push({
+          team: state.teams[ti],
+          total: g.score,
+          rankTxt: rankLabel(g.rankStart, g.rankEnd),
+          tb: g.resolvedVia
+            ? `Rozstřel #${g.resolvedVia.round} · ±${fmtNumCs(g.resolvedVia.diff)}${g.resolvedVia.unit ? " " + g.resolvedVia.unit : ""}`
+            : ""
+        });
+      });
+    });
+
+    const p1 = ordered[0] || { team: { name: "—" }, total: 0, rankTxt: "1.", tb: "" };
+    const p2 = ordered[1] || { team: { name: "—" }, total: 0, rankTxt: "2.", tb: "" };
+    const p3 = ordered[2] || { team: { name: "—" }, total: 0, rankTxt: "3.", tb: "" };
+
+    const unresolvedWarn = h.unresolved.length > 0
+      ? `<div class="tie-banner warn" style="margin-bottom:10px;padding:10px 14px;">
+          <div><strong>Pozor:</strong> Stále existují nevyřešené shody bodů (${h.unresolved.map(g => `${rankLabel(g.rankStart, g.rankEnd)} místo`).join(", ")}).</div>
+          <button class="btn warn sm" id="btn-back-to-tie">Přejít na rozstřel</button>
+        </div>`
+      : "";
+
+    bodyEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <h2 class="slide-title" style="margin:0;">Konečné pořadí — Silvestr 2026</h2>
+        <button class="btn accent" id="btn-podium-next">Odhalit stupně vítězů (3. místo)</button>
+      </div>
+      ${unresolvedWarn}
+      <div class="podium-wrap">
+        <div class="pod-card p2" id="pod-2">
+          <div class="pod-place">${p2.rankTxt} MÍSTO</div>
+          <div class="pod-name">${escapeHtml(p2.team.name)}</div>
+          <div class="pod-pts">${p2.total} b.</div>
+          ${p2.tb ? `<div class="pod-tb">${escapeHtml(p2.tb)}</div>` : ""}
+        </div>
+        <div class="pod-card p1" id="pod-1">
+          <div class="pod-place">${p1.rankTxt} MÍSTO</div>
+          <div class="pod-name">${escapeHtml(p1.team.name)}</div>
+          <div class="pod-pts">${p1.total} b.</div>
+          ${p1.tb ? `<div class="pod-tb">${escapeHtml(p1.tb)}</div>` : ""}
+        </div>
+        <div class="pod-card p3" id="pod-3">
+          <div class="pod-place">${p3.rankTxt} MÍSTO</div>
+          <div class="pod-name">${escapeHtml(p3.team.name)}</div>
+          <div class="pod-pts">${p3.total} b.</div>
+          ${p3.tb ? `<div class="pod-tb">${escapeHtml(p3.tb)}</div>` : ""}
+        </div>
+      </div>
+      ${renderChartHtml("b3", "chart-finale", h)}
+    `;
+    animateChartBars("chart-finale");
+
+    const backTie = document.getElementById("btn-back-to-tie");
+    if (backTie) {
+      backTie.onclick = () => {
+        const ti = SLIDES.findIndex(sl => sl.type === "tie-q");
+        if (ti >= 0) goSlide(ti);
+      };
+    }
+
+    document.getElementById("btn-podium-next").onclick = () => {
+      podiumStep++;
+      const btn = document.getElementById("btn-podium-next");
+      if (podiumStep === 1) {
+        document.getElementById("pod-3").classList.add("shown");
+        btn.textContent = "Odhalit 2. místo";
+      } else if (podiumStep === 2) {
+        document.getElementById("pod-2").classList.add("shown");
+        btn.textContent = "Odhalit 1. místo!";
+      } else if (podiumStep === 3) {
+        document.getElementById("pod-1").classList.add("shown");
+        btn.textContent = "Gratulujeme!";
+        playGong();
+        launchConfetti();
+      } else {
+        launchConfetti();
+      }
+    };
+  }
+
+  saveState();
+}
+
+function cleanupEmptyTieRounds() {
+  const h = computeTieHierarchy();
+  const needed = Math.max(1, h.roundSnapshots.findIndex(snap => snap.length === 0));
+  state.tiebreakerRounds = state.tiebreakerRounds.slice(0, Math.min(state.tiebreakerRounds.length, h.unresolved.length > 0 ? state.tiebreakerRounds.length : Math.max(1, h.roundSnapshots.filter(sn => sn.length > 0).length)));
+  if (state.tiebreakerRounds.length === 0) state.tiebreakerRounds = [makeTieRound("R1")];
+  rebuildSlidesPreserveCurrent();
+  saveState();
+  renderSlide();
+}
+
+function goSlide(idx) {
+  state.slideIndex = Math.max(0, Math.min(SLIDES.length - 1, idx));
+  renderSlide();
+}
+
+/* =====================================================================
+ * MODALY (PŘEHLED SLIDŮ [S] & POKROČILÉ NASTAVENÍ [N])
+ * ===================================================================== */
+function openJumpModal() {
+  const grid = document.getElementById("jump-grid");
+  grid.innerHTML = SLIDES.map((sl, i) => `
+    <button class="jump-item ${i === state.slideIndex ? "current" : ""}" data-go="${i}">
+      <small>SLIDE ${i + 1}</small>
+      ${escapeHtml(sl.label)}
+    </button>
+  `).join("");
+  grid.querySelectorAll("[data-go]").forEach(b => {
+    b.onclick = () => { closeModals(); goSlide(Number(b.dataset.go)); };
+  });
+  document.getElementById("modal-jump").classList.add("open");
+}
+
+let settingsDirty = false;
+let editingId = null;
+
+function openSettings(tabId = "tab-general") {
+  syncSettingsForm();
+  renderPicker();
+  renderExtras();
+  document.getElementById("modal-settings").classList.add("open");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === tabId));
+}
+
+function closeModals() {
+  const settingsWasOpen = document.getElementById("modal-settings").classList.contains("open");
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  if (settingsWasOpen && settingsDirty) {
+    settingsDirty = false;
+    rebuildSlidesPreserveCurrent();
+    renderSlide();
+  }
+}
+
+function syncSettingsForm() {
+  const st = state.settings;
+  document.getElementById("opt-bg-mode").value = st.bgMode;
+  document.getElementById("custom-bg-wrap").style.display = st.bgMode === "custom" ? "flex" : "none";
+  document.getElementById("opt-bg-overlay").value = st.bgOverlay;
+  document.getElementById("lbl-overlay").textContent = `${st.bgOverlay} %`;
+  document.getElementById("opt-font-scale").value = st.fontScale;
+  document.getElementById("lbl-font-scale").textContent = `${st.fontScale} %`;
+  document.getElementById("opt-show-codes").checked = st.showCodes;
+  document.getElementById("opt-qsec").value = String(st.qSeconds);
+  document.getElementById("opt-runsec").value = String(st.runSeconds);
+  document.getElementById("opt-auto-start").checked = st.autoStart;
+  document.getElementById("opt-sound-enabled").checked = st.soundEnabled;
+  document.getElementById("opt-sound-ticks").checked = st.soundTicks;
+  document.getElementById("opt-b3-double").checked = st.b3Double;
+}
+
+function updatePickerCounters() {
+  [1, 2, 3].forEach(b => {
+    const cnt = QUIZ_BANK.questions.filter(q => q.block === b && state.selectedIds.includes(q.id)).length;
+    document.getElementById(`cnt-b${b}`).textContent = String(cnt);
+  });
+  document.getElementById("picker-total-count").textContent = `${state.selectedIds.length} / 90`;
+}
+
+function renderPicker() {
+  updatePickerCounters();
+  const blockNum = Number(state.pickerFilter) || 1;
+  document.querySelectorAll("[data-pfilter]").forEach(btn => {
+    const active = Number(btn.dataset.pfilter) === blockNum;
+    btn.classList.toggle("accent", active);
+    btn.classList.toggle("ghost", !active);
+  });
+
+  const listEl = document.getElementById("picker-list");
+  const qs = QUIZ_BANK.questions.filter(q => q.block === blockNum);
+
+  listEl.innerHTML = qs.map(base => {
+    const q = getQuestionById(base.id);
+    const checked = state.selectedIds.includes(q.id) ? "checked" : "";
+    const isEdited = !!state.customEdits[q.id];
+
+    if (editingId === q.id) {
+      const optInputs = q.opts.map((o, oi) =>
+        `<div style="display:flex;gap:8px;align-items:center;margin-bottom:5px;">
+          <input type="radio" name="edit-c-${q.id}" value="${oi}" ${oi === q.c ? "checked" : ""}>
+          <span style="font-family:var(--mono);font-weight:700;">${LETTERS[oi]}</span>
+          <input type="text" class="picker-q-edit" style="margin:0;" data-eopt="${oi}" value="${escapeHtml(o)}">
+        </div>`
+      ).join("");
+      return `<div class="picker-row" style="grid-template-columns:28px 92px 1fr;">
+        <input type="checkbox" data-pick="${q.id}" ${checked}>
+        <div class="picker-badges"><span>${q.id}</span><span class="lvl-badge ${q.level}">${q.level}</span></div>
+        <div>
+          <input type="text" class="picker-q-edit" id="edit-q-text" value="${escapeHtml(q.q)}">
+          ${optInputs}
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn sm accent" id="btn-save-edit">Uložit</button>
+            <button class="btn sm ghost" id="btn-cancel-edit">Zrušit</button>
+            ${isEdited ? `<button class="btn sm ghost" id="btn-revert-edit" style="color:#B91C1C;">Vrátit původní</button>` : ""}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="picker-row">
+      <input type="checkbox" data-pick="${q.id}" ${checked}>
+      <div class="picker-badges"><span>${q.id}</span><span class="lvl-badge ${q.level}">${q.level}</span></div>
+      <div>
+        <div>${escapeHtml(q.q)}${isEdited ? ' <span style="font-size:0.75rem;color:#B45309;font-weight:700;">(upraveno)</span>' : ""}</div>
+        <div class="picker-ans">✓ ${LETTERS[q.c]}) ${escapeHtml(q.opts[q.c])}</div>
+      </div>
+      <button class="btn sm ghost" data-edit="${q.id}">Upravit</button>
+    </div>`;
+  }).join("");
+
+  listEl.querySelectorAll("[data-pick]").forEach(cb => {
+    cb.onchange = () => {
+      const id = cb.dataset.pick;
+      if (cb.checked) {
+        if (!state.selectedIds.includes(id)) state.selectedIds.push(id);
+      } else {
+        state.selectedIds = state.selectedIds.filter(x => x !== id);
+      }
+      settingsDirty = true;
+      saveState();
+      updatePickerCounters();
+    };
+  });
+
+  listEl.querySelectorAll("[data-edit]").forEach(btn => {
+    btn.onclick = () => { editingId = btn.dataset.edit; renderPicker(); };
+  });
+
+  const saveBtn = document.getElementById("btn-save-edit");
+  if (saveBtn) {
+    saveBtn.onclick = () => {
+      const newQ = document.getElementById("edit-q-text").value.trim();
+      const newOpts = Array.from(listEl.querySelectorAll("[data-eopt]")).map(el => el.value.trim());
+      const checkedRadio = listEl.querySelector(`input[name="edit-c-${editingId}"]:checked`);
+      const newC = checkedRadio ? Number(checkedRadio.value) : 0;
+      if (newQ && newOpts.every(Boolean)) {
+        state.customEdits[editingId] = { q: newQ, opts: newOpts, c: newC };
+        settingsDirty = true;
+        saveState();
+      }
+      editingId = null;
+      renderPicker();
+    };
+  }
+  const cancelBtn = document.getElementById("btn-cancel-edit");
+  if (cancelBtn) cancelBtn.onclick = () => { editingId = null; renderPicker(); };
+
+  const revertBtn = document.getElementById("btn-revert-edit");
+  if (revertBtn) {
+    revertBtn.onclick = () => {
+      delete state.customEdits[editingId];
+      settingsDirty = true;
+      saveState();
+      editingId = null;
+      renderPicker();
+    };
+  }
+}
+
+function renderExtras() {
+  const jump = document.getElementById("extras-jump-btns");
+  jump.innerHTML = "";
+  const targets = [
+    { label: "Úvod", match: sl => sl.type === "intro" },
+    { label: "Nastavení týmů", match: sl => sl.type === "setup" },
+    { label: "Blok 1", match: sl => sl.type === "block-intro" && sl.block === 1 },
+    { label: "Pauza 1: Běhací hra", match: sl => sl.type === "run-game" },
+    { label: "Blok 2", match: sl => sl.type === "block-intro" && sl.block === 2 },
+    { label: "Pauza 2: Video", match: sl => sl.type === "video" },
+    { label: "Blok 3", match: sl => sl.type === "block-intro" && sl.block === 3 },
+    { label: "Zápis finále (B3)", match: sl => sl.type === "score" && sl.stage === "b3" },
+    { label: "Rozstřel (1. kolo)", match: sl => sl.type === "tie-q" && sl.roundIdx === 0 },
+    { label: "Finále & stupně vítězů", match: sl => sl.type === "finale" }
+  ];
+  targets.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "btn sm ghost";
+    b.textContent = t.label;
+    b.onclick = () => {
+      rebuildSlidesPreserveCurrent();
+      const idx = SLIDES.findIndex(t.match);
+      if (idx >= 0) { closeModals(); goSlide(idx); }
+    };
+    jump.appendChild(b);
+  });
+
+  document.getElementById("backups-list").innerHTML = QUIZ_BANK.backups.map(bk => `
+    <div class="fact-item">
+      <h4>${escapeHtml(bk.label)}: ${escapeHtml(bk.q)}</h4>
+      <p><strong>Odpověď:</strong> ${escapeHtml(bk.a)}</p>
+    </div>
+  `).join("");
+
+  document.getElementById("facts-list").innerHTML = QUIZ_BANK.funFacts.map(f => `
+    <div class="fact-item">
+      <h4>${escapeHtml(f.title)}</h4>
+      <p>${escapeHtml(f.text)}</p>
+    </div>
+  `).join("");
+}
+
+/* =====================================================================
+ * OVLÁDÁNÍ & KLÁVESOVÉ ZKRATKY
+ * ===================================================================== */
+function toggleBlackout() { document.getElementById("blackout").classList.toggle("open"); }
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.().catch(() => {});
+}
+function toggleSound() {
+  state.settings.soundEnabled = !state.settings.soundEnabled;
+  saveState();
+  applyAppearance(SLIDES[state.slideIndex]?.theme || "b1", SLIDES[state.slideIndex]?.bgKey || "intro");
+}
+
+document.getElementById("btn-prev").onclick = () => goSlide(state.slideIndex - 1);
+document.getElementById("btn-next").onclick = () => goSlide(state.slideIndex + 1);
+document.getElementById("btn-jump").onclick = openJumpModal;
+document.getElementById("btn-blackout").onclick = toggleBlackout;
+document.getElementById("blackout").onclick = toggleBlackout;
+document.getElementById("btn-full").onclick = toggleFullscreen;
+document.getElementById("btn-sound").onclick = toggleSound;
+document.getElementById("btn-settings").onclick = () => openSettings("tab-general");
+document.getElementById("timer-pill").onclick = toggleTimer;
+
+document.querySelectorAll("[data-close]").forEach(btn => { btn.onclick = closeModals; });
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === btn.dataset.tab));
+    if (btn.dataset.tab === "tab-picker") renderPicker();
+    if (btn.dataset.tab === "tab-extras") renderExtras();
+  };
+});
+
+// Nastavení vstupy
+document.getElementById("opt-bg-mode").onchange = e => {
+  state.settings.bgMode = e.target.value;
+  document.getElementById("custom-bg-wrap").style.display = e.target.value === "custom" ? "flex" : "none";
+  saveState();
+  applyAppearance(SLIDES[state.slideIndex]?.theme || "b1", SLIDES[state.slideIndex]?.bgKey || "intro");
+};
+document.getElementById("opt-bg-overlay").oninput = e => {
+  state.settings.bgOverlay = Number(e.target.value);
+  document.getElementById("lbl-overlay").textContent = `${state.settings.bgOverlay} %`;
+  applyAppearance(SLIDES[state.slideIndex]?.theme || "b1", SLIDES[state.slideIndex]?.bgKey || "intro");
+  saveState();
+};
+document.getElementById("opt-bg-file").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    state.settings.customBgData = r.result;
+    state.settings.bgMode = "custom";
+    saveState();
+    applyAppearance(SLIDES[state.slideIndex]?.theme || "b1", SLIDES[state.slideIndex]?.bgKey || "intro");
+  };
+  r.readAsDataURL(f);
+};
+document.getElementById("btn-clear-custom-bg").onclick = () => {
+  state.settings.customBgData = null;
+  state.settings.bgMode = "white";
+  syncSettingsForm();
+  saveState();
+  applyAppearance(SLIDES[state.slideIndex]?.theme || "b1", SLIDES[state.slideIndex]?.bgKey || "intro");
+};
+document.getElementById("opt-font-scale").oninput = e => {
+  state.settings.fontScale = Number(e.target.value);
+  document.getElementById("lbl-font-scale").textContent = `${state.settings.fontScale} %`;
+  document.documentElement.style.setProperty("--font-scale", String(state.settings.fontScale / 100));
+  saveState();
+};
+document.getElementById("opt-show-codes").onchange = e => { state.settings.showCodes = e.target.checked; settingsDirty = true; saveState(); };
+document.getElementById("opt-qsec").onchange = e => { state.settings.qSeconds = Number(e.target.value); settingsDirty = true; saveState(); };
+document.getElementById("opt-runsec").onchange = e => { state.settings.runSeconds = Number(e.target.value); settingsDirty = true; saveState(); };
+document.getElementById("opt-auto-start").onchange = e => { state.settings.autoStart = e.target.checked; saveState(); };
+document.getElementById("opt-sound-enabled").onchange = e => { state.settings.soundEnabled = e.target.checked; saveState(); applyAppearance(SLIDES[state.slideIndex]?.theme || "b1", SLIDES[state.slideIndex]?.bgKey || "intro"); };
+document.getElementById("opt-sound-ticks").onchange = e => { state.settings.soundTicks = e.target.checked; saveState(); };
+document.getElementById("opt-b3-double").onchange = e => { state.settings.b3Double = e.target.checked; settingsDirty = true; saveState(); };
+
+// Picker filtry a presety
+document.querySelectorAll("[data-pfilter]").forEach(btn => {
+  btn.onclick = () => { state.pickerFilter = Number(btn.dataset.pfilter); editingId = null; renderPicker(); };
+});
+document.getElementById("btn-preset-v3").onclick = () => { state.selectedIds = [...DEFAULT_SELECTED]; settingsDirty = true; saveState(); renderPicker(); };
+document.getElementById("btn-preset-mix").onclick = () => { state.selectedIds = [...MIX_V2_SELECTED]; settingsDirty = true; saveState(); renderPicker(); };
+document.getElementById("btn-preset-novice").onclick = () => { state.selectedIds = QUIZ_BANK.questions.filter(q => q.level === "N").map(q => q.id); settingsDirty = true; saveState(); renderPicker(); };
+document.getElementById("btn-preset-pro").onclick = () => { state.selectedIds = QUIZ_BANK.questions.filter(q => q.level === "P").map(q => q.id); settingsDirty = true; saveState(); renderPicker(); };
+document.getElementById("btn-preset-all").onclick = () => { state.selectedIds = QUIZ_BANK.questions.map(q => q.id); settingsDirty = true; saveState(); renderPicker(); };
+document.getElementById("btn-preset-none").onclick = () => { state.selectedIds = []; settingsDirty = true; saveState(); renderPicker(); };
+
+// Export CSV (včetně všech kol rozstřelu a konečného pořadí)
+document.getElementById("btn-export-csv").onclick = () => {
+  const h = computeTieHierarchy();
+  const rankMap = new Map();
+  h.groups.forEach(g => g.members.forEach(ti => rankMap.set(ti, rankLabel(g.rankStart, g.rankEnd))));
+  const tbHeaders = state.tiebreakerRounds.map((_, i) => `Rozstrel_${i + 1}_tip`);
+  const header = ["Poradi", "Tym", "Blok 1", "Behaci hra", "Cas", "Blok 2", "Video bonus", "Blok 3 (body)", ...tbHeaders, "Celkem"].join(";") + "\n";
+  const rows = activeTeams().map((t, i) => {
+    const tbVals = state.tiebreakerRounds.map(r => (r.guesses && r.guesses[i]) ? r.guesses[i] : "");
+    return [rankMap.get(i) || "", t.name, t.b1, t.run, t.runTime, t.b2, t.vid, b3Points(t), ...tbVals, totalFor(t, "b3")]
+      .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";");
+  }).join("\n");
+  const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "silvestrovsky-kviz-amway-2026-vysledky.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// Export / Import JSON
+document.getElementById("btn-export-json").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "silvestrovsky-kviz-amway-2026-nastaveni.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+document.getElementById("inp-import-json").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const imp = JSON.parse(r.result);
+      state = { ...defaultState(), ...imp, settings: { ...defaultState().settings, ...(imp.settings || {}) } };
+      saveState();
+      syncSettingsForm();
+      renderPicker();
+      SLIDES = buildSlides();
+      renderSlide();
+    } catch (err) {
+      console.error("Chyba při importu JSON:", err);
+    }
+  };
+  r.readAsText(f);
+};
+
+document.getElementById("btn-reset-scores").onclick = () => {
+  if (!confirm("Opravdu chcete vynulovat všechna skóre, časy a rozstřely týmů?")) return;
+  state.teams = state.teams.map(t => ({ ...t, b1: 0, run: 0, runTime: "", b2: 0, vid: 0, b3: 0 }));
+  state.tiebreakerRounds = [makeTieRound("R1")];
+  saveState();
+  rebuildSlidesPreserveCurrent();
+  closeModals();
+  renderSlide();
+};
+
+document.getElementById("btn-reset-all").onclick = () => {
+  if (!confirm("Obnovit výchozí výběr otázek, všechna nastavení a vynulovat tabuli?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  syncSettingsForm();
+  renderPicker();
+  SLIDES = buildSlides();
+  closeModals();
+  goSlide(0);
+};
+
+// Klávesové zkratky
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+  const inInput = tag === "input" || tag === "textarea" || tag === "select";
+  const anyModal = document.querySelector(".modal-backdrop.open");
+
+  if (e.key === "Escape") {
+    if (anyModal) closeModals();
+    else if (document.getElementById("blackout").classList.contains("open")) toggleBlackout();
+    return;
+  }
+  if (inInput) return;
+
+  switch (e.key) {
+    case "ArrowRight":
+    case "PageDown":
+      if (!anyModal) { e.preventDefault(); goSlide(state.slideIndex + 1); }
+      break;
+    case "ArrowLeft":
+    case "PageUp":
+      if (!anyModal) { e.preventDefault(); goSlide(state.slideIndex - 1); }
+      break;
+    case "t":
+    case "T":
+    case " ":
+      if (!anyModal) { e.preventDefault(); toggleTimer(); }
+      break;
+    case "r":
+    case "R": {
+      if (!anyModal) {
+        const sl = SLIDES[state.slideIndex];
+        if (sl && sl.type === "run-game") resetTimer(state.settings.runSeconds, "countdown");
+        else if (sl && sl.type === "question") resetTimer(state.settings.qSeconds, "countdown");
+      }
+      break;
+    }
+    case "f":
+    case "F":
+      toggleFullscreen();
+      break;
+    case "b":
+    case "B":
+      if (!anyModal) toggleBlackout();
+      break;
+    case "m":
+    case "M":
+      toggleSound();
+      break;
+    case "s":
+    case "S":
+      if (anyModal && anyModal.id === "modal-jump") closeModals();
+      else { closeModals(); openJumpModal(); }
+      break;
+    case "n":
+    case "N":
+      if (anyModal && anyModal.id === "modal-settings") closeModals();
+      else { closeModals(); openSettings("tab-general"); }
+      break;
+  }
+});
+
+// Start
+renderSlide();
+</script>
+</body>
+</html>
