@@ -2876,6 +2876,36 @@ function renderSlide() {
       const chips = g.members.map(ti => `<span class="tie-chip">${escapeHtml(state.teams[ti].name)}</span>`).join("");
       return `<div class="tie-group-card">
         <div class="tie-group-title">O ${rTxt} místo (${g.score} b.)</div>
+        <div class="tie-group-reason">${escapeHtml(g.reason)}</div>
+        <div class="tie-chips">${chips}</div>
+      </div>`;
+    }).join("");
+
+    const usedByOthers = new Set(
+      state.tiebreakerRounds
+        .filter((_, idx) => idx !== r)
+        .map(rr => rr.presetId)
+    );
+    const presetLabels = {
+      R1: "R1: Praha–Ada",
+      R2: "R2: Dny 1959–2026",
+      R3: "R3: Minuty 2026",
+      custom: "Vlastní otázka"
+    };
+    const presetBtns = ["R1", "R2", "R3", "custom"].map(pid => {
+      const active = round.presetId === pid;
+      const usedMark = pid !== "custom" && usedByOthers.has(pid) ? " (použito)" : "";
+      return `<button class="btn sm ${active ? "accent" : "ghost"}" data-tpreset="${pid}">${presetLabels[pid]}${usedMark}</button>`;
+    }).join("");
+
+    const customEditor = round.presetId === "custom"
+      ? `<div class="tie-custom-grid">
+          <input type="text" id="tie-c-q" value="${escapeHtml(round.q)}" placeholder="Text tipovací otázky">
+          <input type="text" id="tie-c-target" inputmode="decimal" value="${escapeHtml(round.target)}" placeholder="Cílové číslo (skryto)">
+          <input type="text" id="tie-c-unit" value="${escapeHtml(round.unit)}" placeholder="Jednotka (např. km)">
+        </div>`
+      : `<div class="tie-q-display">${escapeHtml(round.q)}</div>`;
+
     const tieSec = getSlideTimerSeconds(s);
     const tieTimerBtns = tieSec > 0
       ? `<button class="btn ghost sm" id="btn-tie-timer-toggle">Spustit [T]</button>
