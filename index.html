@@ -230,168 +230,114 @@
   }
   .btn:hover { opacity: 0.88; }
   .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   .btn.accent {
     background: var(--accent);
     border-color: var(--accent);
-  }
-  .btn.warn {
-    background: #B45309;
-    border-color: #B45309;
-    color: #FFFFFF;
-  }
-  .btn.success {
-    background: #0F766E;
-    border-color: #0F766E;
     color: #FFFFFF;
   }
   .btn.ghost {
     background: var(--surface);
     color: var(--fg);
-    border: 1.5px solid var(--border-strong);
+    border-color: var(--border-strong);
   }
   .btn.ghost:hover {
-    background: #F1F5F9;
+    border-color: var(--accent);
+    background: #F8FAFC;
     opacity: 1;
+  }
+  .btn.warn {
+    background: var(--b3-primary);
+    border-color: var(--b3-primary);
+    color: #FFFFFF;
+  }
+  .btn.success {
+    background: var(--b2-primary);
+    border-color: var(--b2-primary);
+    color: #FFFFFF;
   }
   .btn.sm {
     padding: 7px 14px;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     border-radius: 8px;
   }
   .btn-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
     align-items: center;
+    gap: 10px;
+  }
+  .btn-row .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* --- INTRO --- */
   .hero-kicker {
-    font-size: clamp(0.9rem, 1.2vw, 1.15rem);
-    font-weight: 700;
-    letter-spacing: 0.2em;
+    font-family: var(--mono);
+    font-size: clamp(0.88rem, 1.2vw, 1.12rem);
+    font-weight: 800;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--b1-accent);
+    color: var(--accent);
     margin-bottom: 14px;
   }
   .hero-title {
-    font-size: clamp(3rem, 7.6vw, 7.2rem);
-    font-weight: 800;
+    font-size: clamp(2.8rem, 6.8vw, 6.1rem);
+    font-weight: 900;
     letter-spacing: -0.04em;
-    line-height: 0.98;
+    line-height: 1.02;
     color: var(--fg);
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
   .hero-sub {
-    font-size: clamp(1.15rem, 1.85vw, 1.65rem);
+    font-size: clamp(1.05rem, 1.65vw, 1.45rem);
     color: var(--muted);
-    padding-top: 20px;
-    border-top: 2px solid var(--b1-primary);
-    max-width: 60ch;
-    margin-bottom: 34px;
-  }
-
-  /* --- BLOCK INTRO --- */
-  .block-kicker {
-    font-family: var(--mono);
-    font-size: clamp(1rem, 1.35vw, 1.3rem);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--accent-soft);
-    margin-bottom: 12px;
-  }
-  .block-title {
-    font-size: clamp(2.3rem, 5.4vw, 5.2rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    color: var(--fg);
-    max-width: 19ch;
-    margin-bottom: 22px;
-  }
-  .block-sub {
-    font-size: clamp(1.15rem, 1.85vw, 1.7rem);
-    font-weight: 600;
-    color: var(--accent);
-    padding-top: 18px;
-    border-top: 2px solid var(--accent);
-    max-width: 52ch;
-  }
-
-  /* --- RULES & SCHEDULE --- */
-  .schedule-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 16px;
-  }
-  @media (max-width: 900px) {
-    .schedule-grid { grid-template-columns: 1fr; overflow-y: auto; max-height: 62vh; }
-  }
-  .sched-card {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-top: 4px solid var(--accent);
-    border-radius: var(--radius);
-    padding: clamp(15px, 2.2vh, 24px);
-  }
-  .sched-card .sc-tag {
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 6px;
-  }
-  .sched-card h3 {
-    font-size: clamp(1.15rem, 1.55vw, 1.5rem);
-    font-weight: 800;
-    margin-bottom: 6px;
-  }
-  .sched-card p {
-    font-size: clamp(0.92rem, 1.12vw, 1.08rem);
-    color: var(--muted);
+    font-weight: 500;
     line-height: 1.45;
+    margin-bottom: 32px;
   }
 
   /* --- TEAM SETUP --- */
   .team-count-row {
     display: flex;
-    gap: 8px;
     align-items: center;
-    margin-bottom: 18px;
     flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
   }
   .count-chip {
-    min-width: 48px;
-    height: 44px;
-    padding: 0 12px;
+    min-width: 46px;
+    height: 46px;
+    padding: 0 14px;
     border-radius: 10px;
     border: 1.5px solid var(--border-strong);
     background: var(--surface);
     color: var(--fg);
     font-family: var(--mono);
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1.08rem;
+    font-weight: 800;
     cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .count-chip:hover {
+    border-color: var(--accent);
+    background: #F8FAFC;
   }
   .count-chip.active {
-    background: var(--b1-primary);
-    border-color: var(--b1-primary);
+    background: var(--accent);
+    border-color: var(--accent);
     color: #FFFFFF;
   }
   .teams-setup-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 12px;
-    margin-bottom: 22px;
-    max-height: 52vh;
+    margin-bottom: 26px;
+    max-height: 48vh;
     overflow-y: auto;
     padding-right: 4px;
-  }
-  @media (max-width: 780px) {
-    .teams-setup-grid { grid-template-columns: 1fr 1fr; }
   }
   .team-input-card {
     display: flex;
@@ -401,99 +347,189 @@
     border: 1.5px solid var(--border);
     border-radius: 12px;
     padding: 10px 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .team-input-card:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
   }
   .team-input-card span {
     font-family: var(--mono);
-    font-weight: 700;
-    color: var(--muted);
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--accent);
     min-width: 1.8em;
   }
   .team-input-card input {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     border: none;
     background: transparent;
-    font-family: inherit;
-    font-size: clamp(1rem, 1.25vw, 1.18rem);
-    font-weight: 600;
     color: var(--fg);
+    font-family: inherit;
+    font-size: 1.06rem;
+    font-weight: 700;
+    padding: 4px 2px;
     outline: none;
   }
 
-  /* --- QUESTION SLIDE (100% STATIC, NO CLICK/HOVER) --- */
+  /* --- RULES & SCHEDULE --- */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  @media (max-width: 960px) {
+    .schedule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .schedule-grid {
+      grid-template-columns: 1fr;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+  }
+  .sched-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 14px;
+    padding: clamp(14px, 2.2vh, 22px) 18px;
+  }
+  .sc-tag {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .sched-card h3 {
+    font-size: clamp(1.1rem, 1.5vw, 1.38rem);
+    font-weight: 800;
+    color: var(--fg);
+    margin-bottom: 6px;
+  }
+  .sched-card p {
+    font-size: clamp(0.9rem, 1.12vw, 1.04rem);
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  /* --- BLOCK INTRO --- */
+  .block-kicker {
+    font-family: var(--mono);
+    font-size: clamp(0.9rem, 1.3vw, 1.2rem);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .block-title {
+    font-size: clamp(2.4rem, 5.4vw, 4.9rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    color: var(--fg);
+    max-width: 18ch;
+    margin-bottom: 18px;
+  }
+  .block-sub {
+    font-size: clamp(1.05rem, 1.55vw, 1.42rem);
+    color: var(--muted);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  /* --- QUESTION SLIDE (statické karty bez klikání) --- */
   .q-container {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: clamp(20px, 4vh, 44px);
-    height: 100%;
+    gap: clamp(20px, 3.8vh, 40px);
+    width: 100%;
   }
   .q-text {
-    font-size: calc(clamp(2rem, 3.8vw, 4.1rem) * var(--font-scale));
+    font-size: calc(clamp(1.65rem, 3.05vw, 2.95rem) * var(--font-scale));
     font-weight: 800;
-    line-height: 1.15;
     letter-spacing: -0.025em;
+    line-height: 1.22;
     color: var(--fg);
-    max-width: 26ch;
-    text-wrap: balance;
+    max-width: 38ch;
   }
   .q-text.len-med {
-    font-size: calc(clamp(1.75rem, 3.15vw, 3.45rem) * var(--font-scale));
-    max-width: 30ch;
+    font-size: calc(clamp(1.42rem, 2.5vw, 2.4rem) * var(--font-scale));
+    line-height: 1.25;
+    max-width: 44ch;
   }
   .q-text.len-long {
-    font-size: calc(clamp(1.48rem, 2.55vw, 2.8rem) * var(--font-scale));
-    line-height: 1.2;
-    max-width: 36ch;
+    font-size: calc(clamp(1.22rem, 2.05vw, 1.95rem) * var(--font-scale));
+    line-height: 1.28;
+    max-width: 52ch;
   }
   .q-code-tag {
+    display: inline-block;
     font-family: var(--mono);
-    font-size: 0.72em;
-    font-weight: 600;
+    font-size: 0.85rem;
+    font-weight: 700;
     color: var(--muted);
-    opacity: 0.72;
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
     vertical-align: middle;
+    letter-spacing: 0.04em;
+    margin-left: 6px;
+  }
+  .ans-q .q-code-tag {
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    margin-left: 4px;
   }
   .opts-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(12px, 2.2vh, 22px) clamp(16px, 2.6vw, 32px);
+    gap: clamp(12px, 1.9vh, 20px);
   }
-  @media (max-width: 760px) {
+  @media (max-width: 820px) {
     .opts-grid { grid-template-columns: 1fr; }
   }
   .opt-card {
     display: flex;
     align-items: center;
-    gap: clamp(14px, 1.5vw, 22px);
+    gap: clamp(12px, 1.4vw, 20px);
     background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: clamp(14px, 2.3vh, 26px) clamp(16px, 1.9vw, 26px);
-    user-select: text;
-    /* Záměrně bez cursor:pointer a bez hover efektů */
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: clamp(14px, 2.3vh, 24px) clamp(16px, 2vw, 26px);
+    transition: background-color 0.22s ease, border-color 0.22s ease, opacity 0.22s ease, box-shadow 0.22s ease;
   }
   .opt-letter {
+    flex-shrink: 0;
+    width: clamp(40px, 3.6vw, 54px);
+    height: clamp(40px, 3.6vw, 54px);
+    border-radius: 11px;
+    background: #F1F5F9;
+    color: var(--accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.8em;
-    height: 1.8em;
-    border-radius: 10px;
-    background: #F1F5F9;
-    color: var(--accent);
     font-family: var(--mono);
-    font-size: calc(clamp(1.15rem, 1.75vw, 1.85rem) * var(--font-scale));
+    font-size: calc(clamp(1.05rem, 1.5vw, 1.45rem) * var(--font-scale));
     font-weight: 800;
-    flex-shrink: 0;
   }
   .opt-text {
-    font-size: calc(clamp(1.2rem, 2vw, 2.15rem) * var(--font-scale));
-    font-weight: 600;
-    line-height: 1.24;
+    font-size: calc(clamp(1.12rem, 1.75vw, 1.65rem) * var(--font-scale));
+    font-weight: 700;
+    line-height: 1.28;
     color: var(--fg);
   }
   .opt-text.opt-long {
-    font-size: calc(clamp(1.02rem, 1.52vw, 1.6rem) * var(--font-scale));
+    font-size: calc(clamp(0.98rem, 1.4vw, 1.35rem) * var(--font-scale));
+    line-height: 1.3;
   }
 
   /* --- ANSWER KEY --- */
@@ -504,13 +540,32 @@
     color: var(--fg);
     margin-bottom: 14px;
   }
+  .answers-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+  }
+  .ans-progress {
+    font-family: var(--mono);
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--accent);
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
   .answers-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 24px;
     border-top: 2px solid var(--accent);
     padding-top: 12px;
-    max-height: 68vh;
+    max-height: 60vh;
     overflow-y: auto;
     padding-right: 4px;
   }
@@ -523,9 +578,35 @@
     gap: 8px;
     padding: clamp(7px, 1.1vh, 12px) 12px;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: 10px;
     align-items: start;
+    transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+  .ans-row.interactive {
+    cursor: pointer;
+    user-select: none;
+  }
+  .ans-row.interactive:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.22);
+  }
+  .ans-row.interactive:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.2);
+  }
+  .ans-row.revealed {
+    background: #F0FDF4;
+    border-color: #86EFAC;
+  }
+  .ans-row.just-revealed {
+    animation: revealPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes revealPop {
+    0% { transform: scale(0.985); opacity: 0.55; }
+    65% { transform: scale(1.01); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
   }
   .ans-num {
     font-family: var(--mono);
@@ -537,12 +618,108 @@
     font-size: clamp(0.82rem, 0.98vw, 0.94rem);
     color: var(--muted);
     line-height: 1.28;
-    margin-bottom: 3px;
+    margin-bottom: 5px;
+  }
+  .ans-val-wrap {
+    min-height: 1.9em;
+    display: flex;
+    align-items: center;
   }
   .ans-val {
     font-size: clamp(0.96rem, 1.2vw, 1.15rem);
     font-weight: 800;
+    color: #166534;
+    line-height: 1.25;
+  }
+  .ans-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35em;
+    height: 1.35em;
+    margin-right: 6px;
+    border-radius: 999px;
+    background: #16A34A;
+    color: #FFFFFF;
+    font-size: 0.78em;
+    vertical-align: middle;
+  }
+  .ans-cover {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    border: 1.5px dashed var(--border-strong);
+    color: #475569;
+    font-size: clamp(0.82rem, 0.98vw, 0.92rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .ans-row.interactive:hover .ans-cover {
+    background: #E2E8F0;
+    border-color: var(--accent);
     color: var(--fg);
+  }
+  /* Samostatný slide s vyznačenou správnou odpovědí */
+  .opt-card.correct {
+    background: #F0FDF4;
+    border-color: #16A34A;
+    box-shadow: 0 0 0 1px #16A34A, 0 10px 26px -12px rgba(22, 163, 74, 0.35);
+  }
+  .opt-card.correct .opt-letter {
+    background: #16A34A;
+    color: #FFFFFF;
+  }
+  .opt-card.correct .opt-text {
+    color: #14532D;
+    font-weight: 800;
+  }
+  .opt-card.dimmed {
+    opacity: 0.42;
+    background: #F8FAFC;
+  }
+  .opt-check {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #16A34A;
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .opt-check .opt-check-lbl { display: none; }
+    .opt-check { padding: 5px 9px; }
+  }
+  .answer-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-top: 1.5px solid var(--border);
+    padding-top: 14px;
+  }
+  .ans-slide-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+    font-size: 0.92rem;
+    font-weight: 800;
   }
 
   /* --- THEMATIC FREEZE / PAUSE SLIDE --- */
@@ -1380,6 +1557,14 @@
           <label for="opt-show-codes">Zobrazovat kódy otázek (např. [N1])</label>
           <input type="checkbox" id="opt-show-codes">
         </div>
+        <div class="set-col" style="margin-top:4px;">
+          <label for="opt-answer-mode">Vyhodnocení odpovědí na konci bloku</label>
+          <select id="opt-answer-mode">
+            <option value="overview-hidden">Přehled bloku – postupné odhalování kliknutím (výchozí)</option>
+            <option value="slides">Samostatné slidy – vždy vyznačená správná odpověď</option>
+            <option value="overview-all">Přehled bloku – vše odhalené hned</option>
+          </select>
+        </div>
       </div>
 
       <div class="set-card">
@@ -1433,7 +1618,7 @@
           <label for="opt-sound-ticks">Tiché tikání v posledních 5 sekundách</label>
           <input type="checkbox" id="opt-sound-ticks">
         </div>
-        <p class="table-hint">Poznámka: Na slidu otázky zůstávají odpovědi záměrně statické (bez klikání). Přehled správných odpovědí následuje vždy na konci bloku.</p>
+        <p class="table-hint">Poznámka: Na soutěžním slidu otázky zůstávají odpovědi záměrně statické (bez klikání). Odhalování správných odpovědí probíhá až na konci bloku – buď postupně kliknutím na zakryté odpovědi, nebo na samostatných slidech.</p>
       </div>
 
       <div class="set-card">
@@ -1780,6 +1965,7 @@ function defaultState() {
     customEdits: {},
     videoBonusQuestion: "Jaké bylo hlavní poselství nebo detail z videa?",
     pauseImages: { p1: null, p2: null, p3: null },
+    revealedAnswers: { 1: [], 2: [], 3: [] },
     tiebreakerRounds: [makeTieRound("R1")],
     settings: {
       bgMode: "white",
@@ -1787,6 +1973,7 @@ function defaultState() {
       customBgData: null,
       fontScale: 100,
       showCodes: true,
+      answerMode: "overview-hidden",
       qSeconds: 30,
       tieSeconds: "same",
       runSeconds: 120,
@@ -1812,6 +1999,12 @@ function loadState() {
     const tbRounds = Array.isArray(parsed.tiebreakerRounds) && parsed.tiebreakerRounds.length > 0
       ? parsed.tiebreakerRounds.map(r => ({ ...makeTieRound(r.presetId || "R1"), ...r, guesses: r.guesses || {} }))
       : base.tiebreakerRounds;
+    const ra = parsed.revealedAnswers || {};
+    const revealedAnswers = {
+      1: Array.isArray(ra[1]) ? ra[1] : [],
+      2: Array.isArray(ra[2]) ? ra[2] : [],
+      3: Array.isArray(ra[3]) ? ra[3] : []
+    };
     return {
       ...base,
       ...parsed,
@@ -1820,6 +2013,7 @@ function loadState() {
       selectedIds: Array.isArray(parsed.selectedIds) ? parsed.selectedIds : base.selectedIds,
       customEdits: parsed.customEdits || {},
       pauseImages: { ...base.pauseImages, ...(parsed.pauseImages || {}) },
+      revealedAnswers,
       tiebreakerRounds: tbRounds,
       settings: { ...base.settings, ...(parsed.settings || {}) }
     };
@@ -2010,12 +2204,36 @@ function buildSlides() {
   s.push({ type: "setup", label: "Nastavení týmů", theme: "b1", bgKey: "intro" });
   s.push({ type: "rules", label: "Pravidla a harmonogram", theme: "b1", bgKey: "intro" });
 
+  function pushAnswerSlides(blockNum, qs, theme, bgKey) {
+    if (state.settings.answerMode === "slides") {
+      qs.forEach((q, idx) => s.push({
+        type: "answer-slide",
+        block: blockNum,
+        q,
+        qIdx: idx + 1,
+        qTotal: qs.length,
+        label: `B${blockNum} Odpověď ${idx + 1} (${q.id})`,
+        theme,
+        bgKey
+      }));
+    } else {
+      s.push({
+        type: "answers",
+        block: blockNum,
+        questions: qs,
+        label: `Blok ${blockNum} – Správné odpovědi`,
+        theme,
+        bgKey
+      });
+    }
+  }
+
   // BLOK 1
   const b1Qs = selectedByBlock(1);
   if (b1Qs.length > 0) {
     s.push({ type: "block-intro", block: 1, count: b1Qs.length, title: "Historie, zakladatelé a expanze", label: "Blok 1 – Úvod", theme: "b1", bgKey: "block1" });
     b1Qs.forEach((q, idx) => s.push({ type: "question", block: 1, q, qIdx: idx + 1, qTotal: b1Qs.length, label: `B1 Otázka ${idx + 1} (${q.id})`, theme: "b1", bgKey: "block1" }));
-    s.push({ type: "answers", block: 1, questions: b1Qs, label: "Blok 1 – Správné odpovědi", theme: "b1", bgKey: "block1" });
+    pushAnswerSlides(1, b1Qs, "b1", "block1");
     s.push({ type: "pause-img", key: "p1", caption: "Přestávka • Sčítáme body za 1. blok", label: "Tématická pauza 1", theme: "b1", bgKey: "block1" });
     s.push({ type: "score", stage: "b1", title: "Zápis skóre — po 1. bloku", label: "Zápis – Blok 1", theme: "b1", bgKey: "block1" });
     s.push({ type: "chart", stage: "b1", title: "Průběžné pořadí — po 1. bloku", label: "Graf – po 1. bloku", theme: "b1", bgKey: "block1" });
@@ -2031,7 +2249,7 @@ function buildSlides() {
   if (b2Qs.length > 0) {
     s.push({ type: "block-intro", block: 2, count: b2Qs.length, title: "Produkty, značky, složení a technologie", label: "Blok 2 – Úvod", theme: "b2", bgKey: "block2" });
     b2Qs.forEach((q, idx) => s.push({ type: "question", block: 2, q, qIdx: idx + 1, qTotal: b2Qs.length, label: `B2 Otázka ${idx + 1} (${q.id})`, theme: "b2", bgKey: "block2" }));
-    s.push({ type: "answers", block: 2, questions: b2Qs, label: "Blok 2 – Správné odpovědi", theme: "b2", bgKey: "block2" });
+    pushAnswerSlides(2, b2Qs, "b2", "block2");
     s.push({ type: "pause-img", key: "p2", caption: "Přestávka • Sčítáme body za 2. blok", label: "Tématická pauza 2", theme: "b2", bgKey: "block2" });
     s.push({ type: "score", stage: "b2", title: "Zápis skóre — po 2. bloku", label: "Zápis – Blok 2", theme: "b2", bgKey: "block2" });
     s.push({ type: "chart", stage: "b2", title: "Průběžné pořadí — po 2. bloku", label: "Graf – po 2. bloku", theme: "b2", bgKey: "block2" });
@@ -2047,7 +2265,7 @@ function buildSlides() {
   if (b3Qs.length > 0) {
     s.push({ type: "block-intro", block: 3, count: b3Qs.length, title: "Záludnosti, byznys a svět kolem Amway", label: "Blok 3 – Úvod", theme: "b3", bgKey: "block3" });
     b3Qs.forEach((q, idx) => s.push({ type: "question", block: 3, q, qIdx: idx + 1, qTotal: b3Qs.length, label: `B3 Otázka ${idx + 1} (${q.id})`, theme: "b3", bgKey: "block3" }));
-    s.push({ type: "answers", block: 3, questions: b3Qs, label: "Blok 3 – Správné odpovědi", theme: "b3", bgKey: "block3" });
+    pushAnswerSlides(3, b3Qs, "b3", "block3");
     s.push({ type: "pause-img", key: "p3", caption: "Finálová přestávka • Sčítáme konečné výsledky", label: "Tématická pauza 3 – Finále", theme: "b3", bgKey: "block3" });
     s.push({ type: "score", stage: "b3", title: "Finální zápis skóre — po 3. bloku", label: "Zápis – Finále", theme: "b3", bgKey: "block3" });
   }
@@ -2069,14 +2287,21 @@ let audioCtx = null;
 
 function rebuildSlidesPreserveCurrent() {
   const prev = SLIDES[state.slideIndex];
-  const prevQId = prev && prev.type === "question" ? prev.q.id : null;
+  const prevQId = prev && (prev.type === "question" || prev.type === "answer-slide") ? prev.q.id : null;
   const prevType = prev ? prev.type : null;
+  const prevBlock = prev ? prev.block : null;
   const prevRound = prev && typeof prev.roundIdx === "number" ? prev.roundIdx : null;
 
   SLIDES = buildSlides();
   let newIdx = -1;
-  if (prevQId) {
+  if (prevType === "question" && prevQId) {
     newIdx = SLIDES.findIndex(sl => sl.type === "question" && sl.q.id === prevQId);
+  } else if (prevType === "answer-slide") {
+    newIdx = SLIDES.findIndex(sl => sl.type === "answer-slide" && sl.q.id === prevQId);
+    if (newIdx < 0) newIdx = SLIDES.findIndex(sl => sl.type === "answers" && sl.block === prevBlock);
+  } else if (prevType === "answers") {
+    newIdx = SLIDES.findIndex(sl => sl.type === "answers" && sl.block === prevBlock);
+    if (newIdx < 0) newIdx = SLIDES.findIndex(sl => sl.type === "answer-slide" && sl.block === prevBlock);
   } else if (prevType === "tie-q" || prevType === "tie-entry") {
     newIdx = SLIDES.findIndex(sl => sl.type === prevType && sl.roundIdx === prevRound);
   } else if (prevType) {
@@ -2455,8 +2680,64 @@ function launchConfetti() {
 }
 
 /* =====================================================================
- * HLAVNÍ RENDER SLIDU
+ * HLAVNÍ RENDER SLIDU & POSTUPNÉ ODHALOVÁNÍ ODPOVĚDÍ
  * ===================================================================== */
+function getRevealedSet(block) {
+  if (!state.revealedAnswers) state.revealedAnswers = { 1: [], 2: [], 3: [] };
+  const list = state.revealedAnswers[block];
+  return new Set(Array.isArray(list) ? list : []);
+}
+
+function setRevealed(block, qId, revealed) {
+  if (!state.revealedAnswers) state.revealedAnswers = { 1: [], 2: [], 3: [] };
+  const set = getRevealedSet(block);
+  if (revealed) set.add(qId);
+  else set.delete(qId);
+  state.revealedAnswers[block] = Array.from(set);
+  saveState();
+}
+
+function renderAnsValWrap(q, isRev) {
+  if (isRev) {
+    return `<div class="ans-val"><span class="ans-check">✓</span>${LETTERS[q.c]}) ${escapeHtml(q.opts[q.c])}</div>`;
+  }
+  return `<div class="ans-cover">Kliknutím odhalit odpověď</div>`;
+}
+
+function updateAnsHeaderDOM(block, questions) {
+  const revSet = getRevealedSet(block);
+  const revCount = questions.filter(q => revSet.has(q.id)).length;
+  const total = questions.length;
+  const pill = document.getElementById("ans-progress-pill");
+  if (pill) pill.textContent = `${revCount} / ${total} odhaleno`;
+  const nextBtn = document.getElementById("btn-ans-next");
+  if (nextBtn) nextBtn.disabled = revCount >= total;
+  const allBtn = document.getElementById("btn-ans-all");
+  if (allBtn) allBtn.disabled = revCount >= total;
+  const hideBtn = document.getElementById("btn-ans-hide");
+  if (hideBtn) hideBtn.disabled = revCount === 0;
+}
+
+function revealNextAnswer(block, questions) {
+  const rev = getRevealedSet(block);
+  const nextQ = questions.find(q => !rev.has(q.id));
+  if (!nextQ) return;
+  setRevealed(block, nextQ.id, true);
+  const bodyEl = document.getElementById("slide-body");
+  const card = bodyEl.querySelector(`[data-reveal-qid="${nextQ.id}"]`);
+  if (card) {
+    card.classList.add("revealed");
+    card.classList.remove("just-revealed");
+    void card.offsetWidth;
+    card.classList.add("just-revealed");
+    card.setAttribute("aria-expanded", "true");
+    const wrap = card.querySelector(".ans-val-wrap");
+    if (wrap) wrap.innerHTML = renderAnsValWrap(nextQ, true);
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  updateAnsHeaderDOM(block, questions);
+}
+
 let podiumStep = 0;
 
 function renderSlide() {
@@ -2618,22 +2899,139 @@ function renderSlide() {
     }
   }
 
-  // ANSWER KEY (2-column overview)
+  // ANSWER KEY (2-column overview: postupné odhalování kliknutím nebo vše hned)
   else if (s.type === "answers") {
     metaEl.textContent = `BLOK ${s.block}  /  SPRÁVNÉ ODPOVĚDI`;
-    const items = s.questions.map((q, i) => `
-      <div class="ans-row">
+    const interactive = state.settings.answerMode === "overview-hidden";
+    const revealedSet = getRevealedSet(s.block);
+    const totalCount = s.questions.length;
+    const revCount = s.questions.filter(q => revealedSet.has(q.id)).length;
+
+    const items = s.questions.map((q, i) => {
+      const isRev = !interactive || revealedSet.has(q.id);
+      const cls = interactive ? `ans-row interactive${isRev ? " revealed" : ""}` : "ans-row revealed";
+      const attrs = interactive ? `role="button" tabindex="0" aria-expanded="${isRev}" data-reveal-qid="${escapeHtml(q.id)}"` : "";
+      const codeHtml = state.settings.showCodes ? ` <span class="q-code-tag">[${escapeHtml(q.id)}]</span>` : "";
+      return `<div class="${cls}" ${attrs}>
         <div class="ans-num">${i + 1}.</div>
         <div>
-          <div class="ans-q">${escapeHtml(q.q)}</div>
-          <div class="ans-val">${LETTERS[q.c]}) ${escapeHtml(q.opts[q.c])}</div>
+          <div class="ans-q">${escapeHtml(q.q)}${codeHtml}</div>
+          <div class="ans-val-wrap">${renderAnsValWrap(q, isRev)}</div>
+        </div>
+      </div>`;
+    }).join("");
+
+    const controlsHtml = interactive
+      ? `<span class="ans-progress" id="ans-progress-pill">${revCount} / ${totalCount} odhaleno</span>
+         <button class="btn sm accent" id="btn-ans-next" ${revCount >= totalCount ? "disabled" : ""}>Odhalit další [Mezerník]</button>
+         <button class="btn sm ghost" id="btn-ans-all" ${revCount >= totalCount ? "disabled" : ""}>Odhalit vše</button>
+         <button class="btn sm ghost" id="btn-ans-hide" ${revCount === 0 ? "disabled" : ""}>Znovu zakrýt</button>`
+      : `<button class="btn sm ghost" id="btn-ans-enable-hide">Zakrýt a odhalovat postupně</button>`;
+
+    bodyEl.innerHTML = `
+      <div class="answers-head">
+        <h2 class="slide-title" style="margin:0;">Přehled správných odpovědí — Blok ${s.block}</h2>
+        <div class="btn-row">
+          ${controlsHtml}
+          <button class="btn sm ghost" id="btn-ans-to-slides">Po 1 slidu (${totalCount}×) →</button>
         </div>
       </div>
-    `).join("");
-    bodyEl.innerHTML = `
-      <h2 class="slide-title">Přehled správných odpovědí — Blok ${s.block}</h2>
       <div class="answers-grid">${items}</div>
     `;
+
+    if (interactive) {
+      bodyEl.querySelectorAll("[data-reveal-qid]").forEach(card => {
+        const toggleCard = () => {
+          const qid = card.dataset.revealQid;
+          const q = s.questions.find(item => item.id === qid);
+          if (!q) return;
+          const nowRev = !getRevealedSet(s.block).has(qid);
+          setRevealed(s.block, qid, nowRev);
+          card.classList.toggle("revealed", nowRev);
+          card.classList.remove("just-revealed");
+          if (nowRev) { void card.offsetWidth; card.classList.add("just-revealed"); }
+          card.setAttribute("aria-expanded", String(nowRev));
+          const wrap = card.querySelector(".ans-val-wrap");
+          if (wrap) wrap.innerHTML = renderAnsValWrap(q, nowRev);
+          updateAnsHeaderDOM(s.block, s.questions);
+        };
+        card.onclick = toggleCard;
+        card.onkeydown = e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleCard();
+          }
+        };
+      });
+      document.getElementById("btn-ans-next").onclick = () => revealNextAnswer(s.block, s.questions);
+      document.getElementById("btn-ans-all").onclick = () => {
+        if (!state.revealedAnswers) state.revealedAnswers = { 1: [], 2: [], 3: [] };
+        state.revealedAnswers[s.block] = s.questions.map(q => q.id);
+        saveState();
+        renderSlide();
+      };
+      document.getElementById("btn-ans-hide").onclick = () => {
+        if (!state.revealedAnswers) state.revealedAnswers = { 1: [], 2: [], 3: [] };
+        state.revealedAnswers[s.block] = [];
+        saveState();
+        renderSlide();
+      };
+    } else {
+      document.getElementById("btn-ans-enable-hide").onclick = () => {
+        state.settings.answerMode = "overview-hidden";
+        if (!state.revealedAnswers) state.revealedAnswers = { 1: [], 2: [], 3: [] };
+        state.revealedAnswers[s.block] = [];
+        saveState();
+        renderSlide();
+      };
+    }
+
+    document.getElementById("btn-ans-to-slides").onclick = () => {
+      state.settings.answerMode = "slides";
+      saveState();
+      rebuildSlidesPreserveCurrent();
+      renderSlide();
+    };
+  }
+
+  // ANSWER SLIDE (samostatný slide s vyznačenou správnou odpovědí)
+  else if (s.type === "answer-slide") {
+    const q = s.q;
+    const ptsLabel = s.block === 3 ? "2 BODY" : "1 BOD";
+    metaEl.textContent = `BLOK ${s.block}  /  ODPOVĚĎ ${s.qIdx} Z ${s.qTotal}  •  ${ptsLabel}`;
+    const qLen = q.q.length;
+    const qCls = qLen > 130 ? "len-long" : (qLen > 84 ? "len-med" : "");
+    const codeTag = state.settings.showCodes ? ` <span class="q-code-tag">[${escapeHtml(q.id)}]</span>` : "";
+    const optsHtml = q.opts.map((opt, idx) => {
+      const isCorrect = idx === q.c;
+      const oCls = opt.length > 44 ? "opt-long" : "";
+      const stateCls = isCorrect ? "correct" : "dimmed";
+      const badge = isCorrect ? `<span class="opt-check">✓<span class="opt-check-lbl"> SPRÁVNĚ</span></span>` : "";
+      return `<div class="opt-card ${stateCls}">
+        <span class="opt-letter">${LETTERS[idx]}</span>
+        <span class="opt-text ${oCls}">${escapeHtml(opt)}</span>
+        ${badge}
+      </div>`;
+    }).join("");
+    bodyEl.innerHTML = `
+      <div class="q-container">
+        <div class="q-text ${qCls}">${escapeHtml(q.q)}${codeTag}</div>
+        <div class="opts-grid">${optsHtml}</div>
+        <div class="answer-mode-bar">
+          <span class="ans-slide-pill">✓ Správná odpověď: ${LETTERS[q.c]})</span>
+          <div class="btn-row">
+            <button class="btn ghost sm" id="btn-ans-to-overview">Zpět na přehled s postupným odhalováním</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("btn-ans-to-overview").onclick = () => {
+      state.settings.answerMode = "overview-hidden";
+      saveState();
+      rebuildSlidesPreserveCurrent();
+      renderSlide();
+    };
   }
 
   // THEMATIC FREEZE PAUSE SLIDE
@@ -3324,6 +3722,7 @@ function syncSettingsForm() {
   document.getElementById("opt-font-scale").value = st.fontScale;
   document.getElementById("lbl-font-scale").textContent = `${st.fontScale} %`;
   document.getElementById("opt-show-codes").checked = st.showCodes;
+  document.getElementById("opt-answer-mode").value = st.answerMode || "overview-hidden";
   document.getElementById("opt-qsec").value = String(st.qSeconds);
   document.getElementById("opt-tiesec").value = String(st.tieSeconds ?? "same");
   document.getElementById("opt-runsec").value = String(st.runSeconds);
@@ -3557,6 +3956,7 @@ document.getElementById("opt-font-scale").oninput = e => {
   saveState();
 };
 document.getElementById("opt-show-codes").onchange = e => { state.settings.showCodes = e.target.checked; settingsDirty = true; saveState(); };
+document.getElementById("opt-answer-mode").onchange = e => { state.settings.answerMode = e.target.value; settingsDirty = true; saveState(); };
 document.getElementById("opt-qsec").onchange = e => { state.settings.qSeconds = Number(e.target.value); settingsDirty = true; saveState(); };
 document.getElementById("opt-tiesec").onchange = e => { state.settings.tieSeconds = e.target.value === "same" ? "same" : Number(e.target.value); settingsDirty = true; saveState(); };
 document.getElementById("opt-runsec").onchange = e => { state.settings.runSeconds = Number(e.target.value); settingsDirty = true; saveState(); };
@@ -3671,18 +4071,29 @@ document.addEventListener("keydown", e => {
     case "t":
     case "T":
     case " ":
-      if (!anyModal) { e.preventDefault(); toggleTimer(); }
-      break;
-    case "r":
-    case "R": {
       if (!anyModal) {
         const sl = SLIDES[state.slideIndex];
-        if (sl && (sl.type === "run-game" || sl.type === "question" || sl.type === "tie-q")) {
-          resetTimer(getSlideTimerSeconds(sl), "countdown");
+        if (e.key === " " && sl && sl.type === "answers" && state.settings.answerMode === "overview-hidden") {
+          if (tag === "button") return;
+          e.preventDefault();
+          revealNextAnswer(sl.block, sl.questions);
+        } else {
+          e.preventDefault();
+          toggleTimer();
         }
       }
       break;
-    }
+    case "r":
+    case "R":
+      if (!anyModal) {
+        const sl = SLIDES[state.slideIndex];
+        const sec = getSlideTimerSeconds(sl);
+        if (sl && (sl.type === "run-game" || ((sl.type === "question" || sl.type === "tie-q") && sec > 0))) {
+          e.preventDefault();
+          resetTimer(sec, "countdown");
+        }
+      }
+      break;
     case "f":
     case "F":
       toggleFullscreen();
