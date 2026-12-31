@@ -3362,7 +3362,7 @@ function renderSlide() {
         rows.push(`<tr>
           <td class="team-name">${escapeHtml(m.name)}</td>
           <td class="num" style="color:var(--muted);">Shoda v rozstřelu</td>
-          <td class="num"><input type="text" class="note-inp" style="width:120px;" data-guess-ti="${m.idx}" value="${escapeHtml(rawG)}" placeholder="např. 6900"></td>
+          <td class="num"><input type="text" class="note-inp" style="width:120px;" data-guess-ti="${m.idx}" value="${escapeHtml(rawG)}"></td>
           <td class="total-cell">${diff !== null ? `±${diff}` : "–"}</td>
         </tr>`);
       });
